@@ -68,6 +68,8 @@ console.log('End');
 
 Сначала будут выведены `Start` и `End`, а затем — `Finished later`. Здесь `setTimeout` нужен только для простой демонстрации. Это не основной инструмент ожидания в тестах.
 
+Проверьте порядок вывода сами: сохраните пример в файл с упражнением и запустите его через `npm run exercise`, как в модуле 03.
+
 ## 2. Что такое Promise
 
 `Promise` — объект, представляющий значение, которое может стать доступно позднее. Его удобно воспринимать как обещание вернуть результат асинхронной операции.
@@ -140,9 +142,36 @@ async function goodExample(): Promise<void> {
 
 В первом примере в переменной хранится `Promise<string>`. Во втором после ожидания хранится готовая строка.
 
+`npm run typecheck` находит не каждый пропущенный `await`. Первый пример проходит проверку типов: вывести Promise в `console.log` можно. Ошибка появится, только если код попытается использовать Promise как строку, например вызвать `userNamePromise.toUpperCase()`. В рабочих проектах такие ошибки помогает находить линтер ESLint с правилом `@typescript-eslint/no-floating-promises`.
+
 ## 6. Последовательное выполнение
 
 Если каждый шаг зависит от предыдущего или порядок действий важен, используйте последовательные вызовы `await`.
+
+```ts
+async function createTestUser(): Promise<string> {
+  return 'qa.user@example.com';
+}
+
+async function getAuthToken(email: string): Promise<string> {
+  return `token-for-${email}`;
+}
+```
+
+```ts
+async function loginFlow(): Promise<void> {
+  const email = await createTestUser();
+  const token = await getAuthToken(email);
+
+  console.log(`Logged in as ${email} with ${token}`);
+}
+```
+
+Второй шаг использует результат первого: токен нельзя получить, пока не известна почта пользователя. Это похоже на реальные шаги теста: открыть страницу, выполнить действие и проверить результат. Там порядок имеет значение.
+
+## 7. Параллельное выполнение и `Promise.all`
+
+Иногда операции не зависят друг от друга. Тогда их можно запустить вместе, а `Promise.all` дождётся завершения всех переданных Promise.
 
 ```ts
 async function getUserEmail(): Promise<string> {
@@ -152,24 +181,7 @@ async function getUserEmail(): Promise<string> {
 async function getUserPassword(): Promise<string> {
   return 'Password123!';
 }
-```
 
-```ts
-async function loginFlow(): Promise<void> {
-  const email = await getUserEmail();
-  const password = await getUserPassword();
-
-  console.log(`Login with ${email} and ${password}`);
-}
-```
-
-Это похоже на реальные шаги теста: открыть страницу, выполнить действие и проверить результат. Там порядок имеет значение.
-
-## 7. Параллельное выполнение и `Promise.all`
-
-Иногда операции не зависят друг от друга. Тогда их можно запустить вместе, а `Promise.all` дождётся завершения всех переданных Promise.
-
-```ts
 async function loadTestData(): Promise<void> {
   const [email, password] = await Promise.all([
     getUserEmail(),
@@ -205,6 +217,8 @@ async function printUserFromService(): Promise<void> {
 ```
 
 В блоке `try` находится код, который может завершиться ошибкой. Блок `catch` получает ошибку и определяет, как на неё отреагировать.
+
+В тестах Playwright не оборачивайте проверки `expect` в `try/catch`: ошибка проверки будет перехвачена, и тест пройдёт, хотя проверка не выполнилась.
 
 ## 9. Возвращаемые типы асинхронных функций
 
@@ -256,7 +270,7 @@ async function printUserStatus(): Promise<void> {
 
 ## 11. Как это связано с Playwright
 
-Многие методы Playwright асинхронны и возвращают Promise. Позднее код будет содержать вызовы `await page.goto(...)`, `await page.click(...)` и асинхронные проверки с `await expect(...)`. Сейчас важно понять, почему перед такими действиями нужен `await`.
+Многие методы Playwright асинхронны и возвращают Promise. Позднее код будет содержать вызовы `await page.goto(...)`, действия с элементами вроде `await page.getByRole(...).click()` и асинхронные проверки с `await expect(...)`. Сейчас важно понять, почему перед такими действиями нужен `await`.
 
 ```ts
 // Preview for later modules
@@ -266,10 +280,36 @@ await page.getByRole('button', { name: 'Login' }).click();
 
 Это только предварительный пример. Locators, действия и проверки Playwright будут подробно рассмотрены в следующих модулях.
 
-## 12. Типичные ошибки
+## 12. Как запустить асинхронный код из файла
+
+В проекте домашних заданий `await` нельзя писать на верхнем уровне файла, вне функции. Такой код не пройдёт проверку типов (ошибка TS1309: файл считается модулем CommonJS) и не запустится.
+
+Соберите вызовы в асинхронную функцию `main` и вызовите её в конце файла:
+
+```ts
+import { printUserName } from './02-async-await';
+
+async function main(): Promise<void> {
+  await printUserName();
+}
+
+void main();
+```
+
+Чтобы функцию можно было импортировать, в её файле должен быть `export`: `export async function printUserName()`. Слово `void` перед `main()` показывает, что результат здесь намеренно не ожидается: это последняя строка файла.
+
+Запустите файл:
+
+```bash
+npm run exercise homework/module-05-async-await-promises/exercises/index.ts
+```
+
+В тестах Playwright функция `main` не нужна: каждый тест уже записан как `async`-функция.
+
+## 13. Типичные ошибки
 
 - забыть `await` и работать с Promise вместо значения;
-- использовать `await` вне подходящего асинхронного контекста;
+- написать `await` на верхнем уровне файла вместо функции `main`;
 - не вернуть ожидаемое значение из `async`-функции;
 - перехватывать ошибки слишком широко, не выясняя их причину;
 - применять `Promise.all`, когда шаги зависят друг от друга;
@@ -305,7 +345,8 @@ await page.getByRole('button', { name: 'Login' }).click();
 9. Получите результат с помощью `await`.
 10. Исправьте пример с пропущенным `await`.
 11. Добавьте обработку ошибки через `try/catch`.
-12. Запустите typecheck.
+12. Соберите вызовы в функцию `main` в `index.ts` и запустите его через `npm run exercise`.
+13. Запустите `npm run typecheck`.
 
 ```bash
 git fetch origin
@@ -319,6 +360,7 @@ git push
 ```
 
 ```bash
+npm run exercise homework/module-05-async-await-promises/exercises/index.ts
 npm run typecheck
 ```
 

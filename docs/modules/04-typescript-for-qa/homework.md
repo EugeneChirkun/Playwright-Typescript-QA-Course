@@ -11,14 +11,14 @@
 * union types;
 * helper functions;
 * `export` и `import`;
-* typecheck.
+* запуск кода и проверка типов.
 
 Студенту нужно:
 
 * обновить ветку модуля 04 из личной ветки `master` перед началом работы;
-* создать TypeScript-файлы в `src/training/module-04-typescript-for-qa/`;
+* создать TypeScript-файлы в `homework/module-04-typescript-for-qa/exercises/`;
 * заполнить `homework/module-04-typescript-for-qa/result.md`;
-* запустить `npm run typecheck`;
+* запустить `index.ts` через `npm run exercise` и проверить типы через `npm run typecheck`;
 * открыть pull request в личную ветку `master`.
 
 ## Задание 1. Подготовить ветку модуля 04
@@ -36,20 +36,20 @@ git push
 
 ## Задание 2. Создать файлы для упражнений
 
-Создайте папку:
+Файлы с кодом создавайте в папке:
 
 ```text
-src/training/module-04-typescript-for-qa/
+homework/module-04-typescript-for-qa/exercises/
 ```
 
 Создайте файлы:
 
 ```text
-src/training/module-04-typescript-for-qa/types.ts
-src/training/module-04-typescript-for-qa/users.ts
-src/training/module-04-typescript-for-qa/test-cases.ts
-src/training/module-04-typescript-for-qa/helpers.ts
-src/training/module-04-typescript-for-qa/index.ts
+homework/module-04-typescript-for-qa/exercises/types.ts
+homework/module-04-typescript-for-qa/exercises/users.ts
+homework/module-04-typescript-for-qa/exercises/test-cases.ts
+homework/module-04-typescript-for-qa/exercises/helpers.ts
+homework/module-04-typescript-for-qa/exercises/index.ts
 homework/module-04-typescript-for-qa/result.md
 ```
 
@@ -122,13 +122,21 @@ homework/module-04-typescript-for-qa/result.md
 
 Не усложняйте пример: здесь важна понятная структура файлов и корректные типы.
 
-## Задание 8. Запустить typecheck
+## Задание 8. Запустить пример и проверку типов
+
+Запустите `index.ts` и убедитесь, что в терминале появились ожидаемые результаты `console.log`:
+
+```bash
+npm run exercise homework/module-04-typescript-for-qa/exercises/index.ts
+```
+
+Затем проверьте типы:
 
 ```bash
 npm run typecheck
 ```
 
-Если typecheck не проверяет `src/training/**/*.ts`, обновите `tsconfig.json`, чтобы файлы в `src/**/*.ts` попадали в проверку. Не исключайте файлы модуля 04 из typecheck.
+Не меняйте `tsconfig.json`: он общий для всех студентов. Если `npm run typecheck` не видит файлы модуля или падает из-за настроек проекта, сообщите преподавателю.
 
 Исправьте все TypeScript-ошибки до открытия pull request.
 
@@ -139,6 +147,7 @@ npm run typecheck
 * название текущей ветки;
 * список созданных файлов;
 * использованные команды;
+* вывод `index.ts`, запущенного через `npm run exercise`;
 * прошел ли `npm run typecheck`;
 * краткое объяснение типизированных test data;
 * краткое объяснение union type;
@@ -166,7 +175,8 @@ compare: student/{student-name-slug}/module-04-typescript-for-qa
 Ожидаемый результат:
 
 * ветка модуля 04 обновлена из личной ветки `master` до начала работы;
-* TypeScript-файлы созданы в `src/training/module-04-typescript-for-qa/`;
+* TypeScript-файлы созданы в `homework/module-04-typescript-for-qa/exercises/`;
+* `index.ts` запускается через `npm run exercise` без ошибок;
 * `result.md` заполнен;
 * `npm run typecheck` проходит успешно;
 * изменения закоммичены и отправлены в удаленный репозиторий;

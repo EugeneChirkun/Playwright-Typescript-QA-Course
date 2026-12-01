@@ -2,9 +2,9 @@
 
 ## Официальная документация
 
-- [MDN: Classes](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes) — синтаксис classes в JavaScript.
-- [MDN: constructor](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/constructor) — назначение и синтаксис constructor.
-- [TypeScript Handbook: Classes](https://www.typescriptlang.org/docs/handbook/2/classes.html) — classes, properties, methods и модификаторы доступа в TypeScript.
+- [MDN: Classes](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes) — синтаксис классов в JavaScript.
+- [MDN: constructor](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/constructor) — назначение и синтаксис конструктора.
+- [TypeScript Handbook: Classes](https://www.typescriptlang.org/docs/handbook/2/classes.html) — классы, свойства, методы и модификаторы доступа в TypeScript.
 
 ## Инструменты
 
@@ -13,4 +13,4 @@
 
 ## Дополнительная практика
 
-- [Codewars](https://www.codewars.com/) — необязательная дополнительная практика. Выбирайте простые задачи на JavaScript или TypeScript с функциями, объектами, массивами и простыми classes, если они доступны. Сложные алгоритмы на этом этапе не нужны.
+- [Codewars](https://www.codewars.com/) — необязательная дополнительная практика. Выбирайте простые задачи на JavaScript или TypeScript с функциями, объектами, массивами и простыми классами, если они доступны. Сложные алгоритмы на этом этапе не нужны.

@@ -11,7 +11,7 @@
 ## async/await
 
 - [ ] Я понимаю, что делает `await`.
-- [ ] Я знаю, что `await` используется внутри `async`-функции.
+- [ ] Я знаю, что `await` используется внутри `async`-функции, а не на верхнем уровне файла.
 - [ ] Я могу написать простую `async`-функцию.
 - [ ] Я могу получить значение из Promise через `await`.
 - [ ] Я понимаю, что произойдёт, если забыть `await`.
@@ -26,7 +26,9 @@
 
 ## Практические навыки
 
-- [ ] Я могу создать TypeScript-файлы в `src/training/module-05-async-await-promises/`.
+- [ ] Я могу создать TypeScript-файлы в `homework/module-05-async-await-promises/exercises/`.
+- [ ] Я могу вызвать асинхронные функции из `main` и запустить файл через `npm run exercise`.
+- [ ] Я понимаю, что `npm run typecheck` находит не каждый пропущенный `await`.
 - [ ] Я могу запустить `npm run typecheck`.
 - [ ] Я могу исправить ошибки TypeScript перед PR.
 - [ ] Я могу объяснить, почему async/await важны для Playwright.

@@ -360,9 +360,9 @@ await loginPage.login(standardUser.username, standardUser.password);
 
 1. Откройте репозиторий домашних заданий в VS Code.
 2. Проверьте текущую ветку.
-3. Переключитесь на личную ветку `master` и получите обновления.
+3. Переключитесь на личную ветку `student/{student-name-slug}/master` и получите обновления.
 4. Переключитесь на ветку модуля 10.
-5. Перед работой добавьте в нее изменения из личной ветки `master`.
+5. Перед работой добавьте в нее изменения из личной ветки `student/{student-name-slug}/master`.
 6. Создайте файл с тестовыми данными для пользователей Sauce Demo.
 7. Создайте custom fixture для Page Objects.
 8. Напишите один тест с custom fixture.

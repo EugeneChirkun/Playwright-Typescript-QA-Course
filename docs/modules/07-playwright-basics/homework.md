@@ -8,12 +8,12 @@
 
 Вам нужно:
 
-- перед началом обновить ветку модуля 07 из личной ветки `master`;
+- перед началом обновить ветку модуля 07 из личной ветки `student/{student-name-slug}/master`;
 - создать файлы с тестами в `tests/module-07-playwright-basics/`;
 - заполнить `homework/module-07-playwright-basics/result.md`;
 - запустить тесты из терминала;
 - открыть HTML report;
-- открыть PR в личную ветку `master`.
+- открыть PR в личную ветку `student/{student-name-slug}/master`.
 
 ## Задание 1. Подготовить ветку модуля 07
 
@@ -28,7 +28,7 @@ git merge origin/student/{student-name-slug}/master
 git push
 ```
 
-Сначала обновите личную ветку `master`, затем добавьте эти изменения в ветку модуля. Разрешите конфликты до начала основной работы.
+Сначала обновите личную ветку `student/{student-name-slug}/master`, затем добавьте эти изменения в ветку модуля. Разрешите конфликты до начала основной работы.
 
 ## Задание 2. Подготовить проект локально
 
@@ -171,14 +171,16 @@ base: student/{student-name-slug}/master
 compare: student/{student-name-slug}/module-07-playwright-basics
 ```
 
+Не открывайте PR в общий `master` репозитория: домашние задания принимаются только в вашу личную ветку `student/{student-name-slug}/master`.
+
 ## Ожидаемый результат
 
-- [ ] Ветка модуля 07 обновлена из личной ветки `master` перед началом работы.
+- [ ] Ветка модуля 07 обновлена из личной ветки `student/{student-name-slug}/master` перед началом работы.
 - [ ] Файлы с тестами созданы в `tests/module-07-playwright-basics/`.
 - [ ] Файл `result.md` заполнен.
 - [ ] `npm run test` завершается успешно.
 - [ ] `npm run typecheck` завершается без ошибок.
 - [ ] `node_modules`, `playwright-report` и `test-results` не добавлены в Git.
 - [ ] Изменения сохранены в commit и отправлены в удалённый репозиторий.
-- [ ] PR открыт в личную ветку `master`.
+- [ ] PR открыт в личную ветку `student/{student-name-slug}/master`.
 - [ ] В коде и документации нет настоящих имён учащихся.

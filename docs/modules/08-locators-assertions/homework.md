@@ -8,12 +8,12 @@
 
 Вам нужно:
 
-- до начала работы обновить ветку модуля 08 из личной ветки `master`;
+- до начала работы обновить ветку модуля 08 из личной ветки `student/{student-name-slug}/master`;
 - создать тесты в `tests/module-08-locators-assertions/`;
 - заполнить `homework/module-08-locators-assertions/result.md`;
 - запустить тесты из терминала;
 - при необходимости открыть HTML report;
-- открыть PR в личную ветку `master`.
+- открыть PR в личную ветку `student/{student-name-slug}/master`.
 
 ## Задание 1. Подготовить ветку модуля 08
 
@@ -168,9 +168,11 @@ base: student/{student-name-slug}/master
 compare: student/{student-name-slug}/module-08-locators-assertions
 ```
 
+Не открывайте PR в общий `master` репозитория: домашние задания принимаются только в вашу личную ветку `student/{student-name-slug}/master`.
+
 ## Ожидаемый результат
 
-- [ ] Ветка модуля 08 обновлена из личной ветки `master` до начала работы.
+- [ ] Ветка модуля 08 обновлена из личной ветки `student/{student-name-slug}/master` до начала работы.
 - [ ] Тесты созданы в `tests/module-08-locators-assertions/`.
 - [ ] Файл `result.md` заполнен.
 - [ ] `npm run test` завершается успешно.
@@ -178,6 +180,6 @@ compare: student/{student-name-slug}/module-08-locators-assertions
 - [ ] Сгенерированные отчеты не добавлены в Git.
 - [ ] В итоговых тестах нет фиксированных ожиданий.
 - [ ] Изменения сохранены в commit и отправлены в удаленный репозиторий.
-- [ ] PR открыт в личную ветку `master`.
+- [ ] PR открыт в личную ветку `student/{student-name-slug}/master`.
 - [ ] `node_modules` не добавлен в Git.
 - [ ] В коде и документации нет настоящих имен учащихся.

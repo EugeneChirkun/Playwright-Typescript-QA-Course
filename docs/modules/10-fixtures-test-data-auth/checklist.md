@@ -36,4 +36,4 @@
 - [ ] Я могу подключить Page Object через fixture.
 - [ ] Я могу запустить `npm run typecheck`.
 - [ ] Все тесты, включая setup, проходят в `npm run test`.
-- [ ] Я могу подготовить PR из ветки модуля в личную ветку `master`.
+- [ ] Я могу подготовить PR из ветки модуля в личную ветку `student/{student-name-slug}/master`.

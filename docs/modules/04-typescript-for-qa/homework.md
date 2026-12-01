@@ -15,11 +15,11 @@
 
 Студенту нужно:
 
-* обновить ветку модуля 04 из личной ветки `master` перед началом работы;
+* обновить ветку модуля 04 из личной ветки `student/{student-name-slug}/master` перед началом работы;
 * создать TypeScript-файлы в `homework/module-04-typescript-for-qa/exercises/`;
 * заполнить `homework/module-04-typescript-for-qa/result.md`;
 * запустить `index.ts` через `npm run exercise` и проверить типы через `npm run typecheck`;
-* открыть pull request в личную ветку `master`.
+* открыть pull request в личную ветку `student/{student-name-slug}/master`.
 
 ## Задание 1. Подготовить ветку модуля 04
 
@@ -172,15 +172,17 @@ base: student/{student-name-slug}/master
 compare: student/{student-name-slug}/module-04-typescript-for-qa
 ```
 
+Не открывайте PR в общий `master` репозитория: домашние задания принимаются только в вашу личную ветку `student/{student-name-slug}/master`.
+
 Ожидаемый результат:
 
-* ветка модуля 04 обновлена из личной ветки `master` до начала работы;
+* ветка модуля 04 обновлена из личной ветки `student/{student-name-slug}/master` до начала работы;
 * TypeScript-файлы созданы в `homework/module-04-typescript-for-qa/exercises/`;
 * `index.ts` запускается через `npm run exercise` без ошибок;
 * `result.md` заполнен;
 * `npm run typecheck` проходит успешно;
 * изменения закоммичены и отправлены в удаленный репозиторий;
-* pull request открыт в личную ветку `master`;
+* pull request открыт в личную ветку `student/{student-name-slug}/master`;
 * `node_modules` не попал в commit;
 * сгенерированные отчеты не попали в commit;
 * реальные имена студентов не используются в коде и документации.

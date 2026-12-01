@@ -40,4 +40,4 @@
 - [ ] Я понимаю, почему `npm run exercise` не заменяет `npm run typecheck`.
 - [ ] Я могу запустить `npm run typecheck`.
 - [ ] Я могу исправить TypeScript-ошибки перед PR.
-- [ ] Я могу подготовить PR из ветки модуля в свою личную master-ветку.
+- [ ] Я могу подготовить PR из ветки модуля в свою личную ветку `student/{student-name-slug}/master`.

@@ -8,13 +8,13 @@
 
 Вам предстоит:
 
-- перед началом обновить ветку модуля 11 из личной ветки `master`;
+- перед началом обновить ветку модуля 11 из личной ветки `student/{student-name-slug}/master`;
 - создать файлы API-тестов;
 - создать простые вспомогательные функции API;
 - описать типизированные request и response data;
 - заполнить `homework/module-11-api-testing/result.md`;
 - запустить `npm run typecheck` и API-тесты;
-- открыть PR в личную ветку `master`.
+- открыть PR в личную ветку `student/{student-name-slug}/master`.
 
 ## Задание 1. Подготовить ветку модуля 11
 
@@ -122,9 +122,11 @@ base: student/{student-name-slug}/master
 compare: student/{student-name-slug}/module-11-api-testing
 ```
 
+Не открывайте PR в общий `master` репозитория: домашние задания принимаются только в вашу личную ветку `student/{student-name-slug}/master`.
+
 ## Ожидаемый результат
 
-- [ ] Ветка модуля 11 обновлена из личной ветки `master` до начала работы.
+- [ ] Ветка модуля 11 обновлена из личной ветки `student/{student-name-slug}/master` до начала работы.
 - [ ] API-тесты созданы.
 - [ ] Вспомогательные функции API созданы.
 - [ ] Типизированные request и response data созданы.
@@ -132,7 +134,7 @@ compare: student/{student-name-slug}/module-11-api-testing
 - [ ] `npm run typecheck` проходит.
 - [ ] API-тесты запущены, результат зафиксирован.
 - [ ] Изменения добавлены в commit и отправлены в удаленный репозиторий.
-- [ ] PR открыт в личную ветку `master`.
+- [ ] PR открыт в личную ветку `student/{student-name-slug}/master`.
 - [ ] `node_modules` и сгенерированные отчеты не добавлены в Git.
 - [ ] Реальные учетные данные и tokens не добавлены в Git.
 - [ ] В коде и документации нет реальных имен студентов.

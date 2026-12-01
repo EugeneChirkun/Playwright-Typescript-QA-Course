@@ -4,7 +4,7 @@
 
 Работа выполняется в [репозитории домашних заданий](https://github.com/EugeneChirkun/Pw-Ts-Qa-Hw), а не в репозитории документации курса.
 
-Цель — закрепить основы ООП в TypeScript на примерах из QA. Перед началом обновите ветку модуля 06 из личной ветки `master`, создайте TypeScript-файлы в `homework/module-06-oop-basics/exercises/`, заполните `homework/module-06-oop-basics/result.md`, запустите `index.ts` через `npm run exercise`, проверьте типы через `npm run typecheck` и откройте PR в личную ветку `master`.
+Цель — закрепить основы ООП в TypeScript на примерах из QA. Перед началом обновите ветку модуля 06 из личной ветки `student/{student-name-slug}/master`, создайте TypeScript-файлы в `homework/module-06-oop-basics/exercises/`, заполните `homework/module-06-oop-basics/result.md`, запустите `index.ts` через `npm run exercise`, проверьте типы через `npm run typecheck` и откройте PR в личную ветку `student/{student-name-slug}/master`.
 
 Работа выполняется в отдельном репозитории домашних заданий `Pw-Ts-Qa-Hw`, а не в репозитории материалов курса.
 
@@ -160,14 +160,16 @@ base: student/{student-name-slug}/master
 compare: student/{student-name-slug}/module-06-oop-basics
 ```
 
+Не открывайте PR в общий `master` репозитория: домашние задания принимаются только в вашу личную ветку `student/{student-name-slug}/master`.
+
 ## Ожидаемый результат
 
-- ветка модуля 06 обновлена из личной ветки `master` до начала работы;
+- ветка модуля 06 обновлена из личной ветки `student/{student-name-slug}/master` до начала работы;
 - TypeScript-файлы созданы в `homework/module-06-oop-basics/exercises/`;
 - `index.ts` запускается через `npm run exercise` и выводит почты пользователей, созданных `TestUserService`;
 - `result.md` заполнен;
 - `npm run typecheck` проходит;
 - изменения сохранены в commit и отправлены на GitHub;
-- PR открыт в личную ветку `master`;
+- PR открыт в личную ветку `student/{student-name-slug}/master`;
 - `node_modules` и сгенерированные отчёты не добавлены в Git;
 - в коде и документации нет настоящих имён студентов.

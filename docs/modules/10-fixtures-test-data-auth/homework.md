@@ -6,7 +6,7 @@
 
 Цель — закрепить работу с fixtures, организацией тестовых данных и подготовкой авторизации в Playwright на учебном магазине Sauce Demo.
 
-Вам нужно обновить ветку модуля из личной ветки `master`, создать test data и custom fixture, подключить Page Object через fixture, подготовить auth setup, заполнить `homework/module-10-fixtures-test-data-auth/result.md`, выполнить проверки и открыть PR в личную ветку `master`.
+Вам нужно обновить ветку модуля из личной ветки `student/{student-name-slug}/master`, создать test data и custom fixture, подключить Page Object через fixture, подготовить auth setup, заполнить `homework/module-10-fixtures-test-data-auth/result.md`, выполнить проверки и открыть PR в личную ветку `student/{student-name-slug}/master`.
 
 Работа выполняется в репозитории домашних заданий `Pw-Ts-Qa-Hw`, а не в репозитории материалов курса.
 
@@ -138,9 +138,11 @@ base: student/{student-name-slug}/master
 compare: student/{student-name-slug}/module-10-fixtures-test-data-auth
 ```
 
+Не открывайте PR в общий `master` репозитория: домашние задания принимаются только в вашу личную ветку `student/{student-name-slug}/master`.
+
 ## Ожидаемый результат
 
-- Ветка модуля 10 обновлена из личной ветки `master` до начала работы.
+- Ветка модуля 10 обновлена из личной ветки `student/{student-name-slug}/master` до начала работы.
 - Создан файл с тестовыми данными.
 - Созданы custom fixtures `loginPage` и `inventoryPage` в `src/fixtures/`.
 - Два теста используют custom fixtures.
@@ -150,6 +152,6 @@ compare: student/{student-name-slug}/module-10-fixtures-test-data-auth
 - `npm run typecheck` проходит успешно.
 - `npm run test` проходит.
 - Изменения сохранены в commit и отправлены на GitHub.
-- Открыт PR в личную ветку `master`.
+- Открыт PR в личную ветку `student/{student-name-slug}/master`.
 - В Git не добавлены `node_modules`, созданные отчеты, auth-файлы и реальные учетные данные.
 - В коде и документации не используются реальные имена студентов.

@@ -4,9 +4,9 @@
 
 Работа выполняется в [репозитории домашних заданий](https://github.com/EugeneChirkun/Pw-Ts-Qa-Hw), а не в репозитории документации курса.
 
-Цель — закрепить работу с fixtures, организацией test data и базовым auth setup в Playwright.
+Цель — закрепить работу с fixtures, организацией тестовых данных и подготовкой авторизации в Playwright на учебном магазине Sauce Demo.
 
-Вам нужно обновить ветку модуля из личной ветки `master`, создать test data и custom fixture, подключить Page Object через fixture, подготовить пример auth setup, заполнить `homework/module-10-fixtures-test-data-auth/result.md`, выполнить доступные проверки и открыть PR в личную ветку `master`.
+Вам нужно обновить ветку модуля из личной ветки `master`, создать test data и custom fixture, подключить Page Object через fixture, подготовить auth setup, заполнить `homework/module-10-fixtures-test-data-auth/result.md`, выполнить проверки и открыть PR в личную ветку `master`.
 
 Работа выполняется в репозитории домашних заданий `Pw-Ts-Qa-Hw`, а не в репозитории материалов курса.
 
@@ -31,58 +31,55 @@ git push
 
 ```text
 src/test-data/users.ts
-tests/fixtures/pages.fixture.ts
-tests/auth.setup.ts
+src/fixtures/pages.fixture.ts
+tests/module-10/auth.setup.ts
 tests/module-10/fixtures-auth.spec.ts
+tests/module-10/inventory.auth.spec.ts
 homework/module-10-fixtures-test-data-auth/result.md
 ```
 
 Если каких-либо каталогов нет, создайте их.
 
-## Задание 3. Подготовить test data
+## Задание 3. Подготовить тестовые данные
 
 В `src/test-data/users.ts` создайте и экспортируйте:
 
-- `type UserRole = 'admin' | 'manager' | 'viewer'`;
-- `interface TestUser`;
-- `adminUser`;
-- `managerUser`;
-- `viewerUser`;
+- `type UserKind = 'standard' | 'locked' | 'problem'`;
+- `interface TestUser` с полями `username`, `password` и `kind`;
+- `standardUser` (`standard_user`);
+- `lockedOutUser` (`locked_out_user`);
+- `problemUser` (`problem_user`);
 - массив `users`.
 
-Используйте только демонстрационные учетные данные. Не указывайте реальные пароли и учетные записи.
+Пароль у всех — `secret_sauce`. Это публичные учебные данные Sauce Demo; настоящие пароли в код не добавляйте.
 
 ## Задание 4. Создать custom fixture для Page Objects
 
-В `tests/fixtures/pages.fixture.ts` создайте через `test.extend` custom fixture, которая предоставляет `loginPage`. Если в проекте уже есть `DashboardPage`, добавьте также `dashboardPage`; иначе оставьте только `loginPage`.
+В `src/fixtures/pages.fixture.ts` создайте через `test.extend` custom fixtures `loginPage` и `inventoryPage` для Page Objects из модуля 09.
 
 Экспортируйте custom `test` и `expect`.
 
 ## Задание 5. Написать тест с fixture
 
-В `tests/module-10/fixtures-auth.spec.ts` создайте хотя бы один тест, который:
+В `tests/module-10/fixtures-auth.spec.ts` создайте два теста, которые импортируют custom `test` и пользователей из `src/test-data/users.ts`:
 
-- импортирует custom `test` и `expect`;
-- получает `loginPage` из fixture;
-- открывает страницу входа;
-- выполняет одно простое действие или проверку.
+- `lockedOutUser` видит сообщение `Sorry, this user has been locked out.`;
+- `standardUser` входит, добавляет `Sauce Labs Backpack` в корзину через `inventoryPage`, и на значке корзины появляется `1`.
 
-Не создавайте `LoginPage` вручную, если его уже предоставляет fixture.
+Не создавайте Page Objects вручную: их предоставляют fixtures.
 
-## Задание 6. Подготовить пример auth setup
+## Задание 6. Подготовить auth setup
 
-В `tests/auth.setup.ts` создайте setup-тест, который:
+В `tests/module-10/auth.setup.ts` создайте setup-тест, который:
 
-- импортирует `LoginPage` и `adminUser`;
-- открывает страницу входа;
-- входит как администратор;
+- импортирует `LoginPage` и `standardUser`;
+- открывает страницу входа и входит как `standardUser`;
+- дожидается адреса `inventory.html`;
 - сохраняет состояние в файл:
 
 ```text
-playwright/.auth/admin.json
+playwright/.auth/standard-user.json
 ```
-
-Если учебное приложение пока не поддерживает вход, создайте структуру и добавьте комментарии о предполагаемых шагах. Не используйте реальные учетные данные.
 
 ## Задание 7. Обновить `.gitignore`
 
@@ -94,25 +91,20 @@ playwright/.auth/
 
 Не добавляйте созданные auth-файлы в Git.
 
-## Задание 8. При необходимости описать конфигурацию
+## Задание 8. Подключить сохраненное состояние
 
-Если в проекте уже есть `playwright.config.ts`, добавьте или опишите простой setup project только при условии, что это не нарушит существующие тесты. Не усложняйте конфигурацию.
+В `playwright.config.ts` замените только массив `projects` так, как показано в уроке: проекты `setup`, `chromium` и `chromium-auth`. Остальные настройки не меняйте.
 
-Если демонстрационный вход недоступен и изменение рискованно, не добавляйте setup project принудительно. Опишите предполагаемую конфигурацию в `result.md`.
+В `tests/module-10/inventory.auth.spec.ts` напишите тест, который открывает `https://www.saucedemo.com/inventory.html` без формы входа и проверяет заголовок `Products`.
 
 ## Задание 9. Запустить проверки
 
 ```bash
 npm run typecheck
-```
-
-Если тесты можно выполнить:
-
-```bash
 npm run test
 ```
 
-Если тесты нельзя запустить из-за отсутствия страницы входа или учетных данных, объясните это в `result.md`. Проверка TypeScript все равно должна проходить.
+Все тесты должны проходить, включая тесты из модулей 07–09. В выводе убедитесь, что проект `setup` выполнился перед `chromium-auth`.
 
 ## Задание 10. Заполнить `result.md`
 
@@ -125,7 +117,7 @@ npm run test
 - запускались ли тесты и каков результат;
 - краткое объяснение fixture и custom fixture;
 - краткое объяснение `test.extend`;
-- краткое объяснение организации test data;
+- краткое объяснение организации тестовых данных;
 - краткое объяснение `storageState`;
 - почему auth-файлы нельзя добавлять в Git;
 - возникшие вопросы или проблемы.
@@ -149,14 +141,14 @@ compare: student/{student-name-slug}/module-10-fixtures-test-data-auth
 ## Ожидаемый результат
 
 - Ветка модуля 10 обновлена из личной ветки `master` до начала работы.
-- Создан файл test data.
-- Создан custom fixture.
-- Хотя бы один тест использует custom fixture.
-- Подготовлен пример auth setup.
+- Создан файл с тестовыми данными.
+- Созданы custom fixtures `loginPage` и `inventoryPage` в `src/fixtures/`.
+- Два теста используют custom fixtures.
+- Auth setup сохраняет состояние, а тест `inventory.auth.spec.ts` открывает каталог без входа.
 - `.gitignore` защищает `playwright/.auth/`.
 - Заполнен `result.md`.
 - `npm run typecheck` проходит успешно.
-- Тесты запущены, если учебное приложение это позволяет.
+- `npm run test` проходит.
 - Изменения сохранены в commit и отправлены на GitHub.
 - Открыт PR в личную ветку `master`.
 - В Git не добавлены `node_modules`, созданные отчеты, auth-файлы и реальные учетные данные.

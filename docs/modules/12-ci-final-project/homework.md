@@ -58,22 +58,26 @@ on:
   push:
     branches:
       - master
-      - 'student/**'
+      - 'student/*/master'
   pull_request:
     branches:
-      - master
-      - 'student/**'
+      - 'student/*/master'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -85,19 +89,21 @@ jobs:
         run: npm run typecheck
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps
+        run: npx playwright install --with-deps chromium
 
       - name: Run Playwright tests
         run: npm run test
 
       - name: Upload Playwright report
-        if: always()
-        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
 ```
+
+Если `git push` отклонён с сообщением о том, что не хватает права `workflow`, обновите права GitHub CLI командой `gh auth refresh -s workflow` или обратитесь к преподавателю.
 
 ## Задание 4. Подготовить финальную структуру проекта
 
@@ -109,27 +115,25 @@ tests/module-12/final-api.spec.ts
 homework/module-12-ci-final-project/result.md
 ```
 
-Переиспользуйте Page Objects из предыдущих модулей, API helpers из модуля 11, тестовые данные из предыдущих модулей и fixtures из модуля 10. Не дублируйте код без необходимости.
+Переиспользуйте Page Objects из модуля 09, fixtures из модуля 10 (`src/fixtures/`), тестовые данные и API-клиент из модуля 11. Не дублируйте код без необходимости.
 
 ## Задание 5. Подготовить итоговый UI-тест
 
-Создайте или обновите один читаемый UI-тест, который:
+В `tests/module-12/final-ui.spec.ts` создайте читаемый UI-тест для Sauce Demo, который:
 
-- использует Playwright;
-- использует Page Object, если он уже подходит сценарию;
-- выбирает стабильный locator;
-- содержит хотя бы один ясный assertion.
-
-Если демонстрационное приложение не поддерживает полный сценарий, используйте простую публичную страницу или учебную страницу из предыдущих модулей. Реальная авторизация не обязательна.
+- получает `loginPage` и `inventoryPage` из fixtures модуля 10;
+- входит как `standardUser` из `src/test-data/users.ts`;
+- добавляет в корзину два товара;
+- проверяет, что на значке корзины `2`.
 
 ## Задание 6. Подготовить итоговый API-тест
 
-Создайте или обновите один API-тест, который:
+В `tests/module-12/final-api.spec.ts` создайте API-тест, который:
 
 - использует fixture `request` из Playwright;
-- отправляет GET- или POST-запрос;
-- проверяет status code и response body;
-- использует типизированные данные ответа или API helper.
+- вызывает `getPostById()` или `createPost()` из `src/api/posts.api.ts`;
+- проверяет статус через `await expect(response).toBeOK()` или внутри API-клиента;
+- проверяет поля типизированного ответа.
 
 Допустимый учебный API:
 
@@ -145,7 +149,7 @@ npm run typecheck
 npm run test
 ```
 
-Если тесты падают из-за недоступного внешнего демонстрационного сайта, опишите проблему в `result.md`. TypeScript должен пройти проверку, если в коде нет настоящей ошибки.
+Все тесты должны проходить, включая тесты модулей 07–11. Если Sauce Demo или JSONPlaceholder временно недоступны, повторите запуск позже: недоступность внешнего сайта не повод отключать тест.
 
 ## Задание 8. Отправить изменения и проверить CI
 
@@ -163,7 +167,7 @@ base: student/{student-name-slug}/master
 compare: student/{student-name-slug}/module-12-ci-final-project
 ```
 
-Проверьте результат GitHub Actions в PR. Если запуск упал, найдите ошибочный step, исправьте причину и снова отправьте изменения.
+Проверьте результат GitHub Actions в PR. Если запуск упал, найдите ошибочный step, скачайте artifact `playwright-report`, исправьте причину и снова отправьте изменения. PR принимается только с успешной проверкой.
 
 ## Задание 9. Заполнить result.md
 
@@ -180,16 +184,19 @@ compare: student/{student-name-slug}/module-12-ci-final-project
 - возникшие сложности;
 - вопросы для итогового ревью.
 
-## Ожидаемый результат
+## Критерии приёмки
+
+Финальный проект принимается, если выполнены все пункты:
 
 - [ ] Ветка модуля 12 обновлена из личной ветки `master` до начала работы.
-- [ ] Workflow GitHub Actions создан.
-- [ ] Итоговые UI- и API-тесты созданы или обновлены.
+- [ ] Workflow `.github/workflows/playwright.yml` создан, и проверка GitHub Actions в PR завершилась успешно.
+- [ ] Artifact `playwright-report` доступен в запуске GitHub Actions.
+- [ ] `npm run typecheck` и `npm run test` проходят локально.
+- [ ] Итоговый UI-тест использует Page Objects и fixtures для Sauce Demo.
+- [ ] Итоговый API-тест использует API-клиент и типизированный ответ.
+- [ ] Тесты модулей 07–11 продолжают проходить.
 - [ ] `homework/module-12-ci-final-project/result.md` заполнен.
-- [ ] Локальный typecheck выполнен.
-- [ ] Тесты по возможности запущены локально.
 - [ ] PR открыт в личную ветку `master`.
-- [ ] Результат GitHub Actions проверен.
-- [ ] В Git нет `node_modules`, сгенерированных отчетов и состояния авторизации.
+- [ ] В Git нет `node_modules`, сгенерированных отчетов и файлов из `playwright/.auth/`.
 - [ ] В коде нет реальных учетных данных.
 - [ ] В общих материалах нет настоящих имен студентов.

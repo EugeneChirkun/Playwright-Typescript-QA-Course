@@ -54,6 +54,16 @@ Page Object — класс, представляющий страницу или
 
 Тест отвечает на вопрос **«что проверяем?»**, а Page Object — **«как взаимодействуем со страницей?»**.
 
+## Учебное приложение
+
+В модулях 09–12 используется Sauce Demo — открытый учебный интернет-магазин от Sauce Labs. На его странице входа опубликованы тестовые пользователи:
+
+- `standard_user` — обычный пользователь;
+- `locked_out_user` — заблокированный пользователь;
+- пароль для всех — `secret_sauce`.
+
+Это публичные учебные данные, а не секреты, поэтому их можно хранить в коде учебного проекта.
+
 ## Проблема тестов без Page Object Model
 
 Представим несколько тестов формы входа. Каждый тест самостоятельно находит поля и кнопку:
@@ -62,16 +72,16 @@ Page Object — класс, представляющий страницу или
 import { expect, test } from '@playwright/test';
 
 test('user can log in with valid credentials', async ({ page }) => {
-  await page.goto('/login');
-  await page.getByLabel('Email').fill('qa.user@example.com');
-  await page.getByLabel('Password').fill('Password123!');
+  await page.goto('https://www.saucedemo.com/');
+  await page.getByPlaceholder('Username').fill('standard_user');
+  await page.getByPlaceholder('Password').fill('secret_sauce');
   await page.getByRole('button', { name: 'Login' }).click();
 
-  await expect(page).toHaveURL('/home');
+  await expect(page).toHaveURL(/inventory\.html/);
 });
 ```
 
-Сам по себе этот тест понятен. Проблема появится, когда те же три локатора будут скопированы в десятки сценариев. Например, после изменения подписи `Email` придется искать и исправлять все копии.
+Сам по себе этот тест понятен. Проблема появится, когда те же три локатора будут скопированы в десятки сценариев. Например, после изменения подсказки в поле `Username` придется искать и исправлять все копии.
 
 ## Простая структура теста без POM
 
@@ -88,76 +98,95 @@ test('user can log in with valid credentials', async ({ page }) => {
 ## Как выглядит Page Object
 
 ```ts
-import { expect, Page } from '@playwright/test';
+import { expect, Locator, Page } from '@playwright/test';
 
 export class LoginPage {
-  constructor(private page: Page) {}
+  private readonly usernameInput: Locator;
+  private readonly passwordInput: Locator;
+  private readonly loginButton: Locator;
+  private readonly errorMessage: Locator;
 
-  private emailInput = this.page.getByLabel('Email');
-  private passwordInput = this.page.getByLabel('Password');
-  private loginButton = this.page.getByRole('button', { name: 'Login' });
-
-  async open(): Promise<void> {
-    await this.page.goto('/login');
+  constructor(private readonly page: Page) {
+    this.usernameInput = page.getByPlaceholder('Username');
+    this.passwordInput = page.getByPlaceholder('Password');
+    this.loginButton = page.getByRole('button', { name: 'Login' });
+    this.errorMessage = page.locator('[data-test="error"]');
   }
 
-  async login(email: string, password: string): Promise<void> {
-    await this.emailInput.fill(email);
+  async open(): Promise<void> {
+    await this.page.goto('https://www.saucedemo.com/');
+  }
+
+  async login(username: string, password: string): Promise<void> {
+    await this.usernameInput.fill(username);
     await this.passwordInput.fill(password);
     await this.loginButton.click();
   }
 
-  async expectLoginButtonVisible(): Promise<void> {
-    await expect(this.loginButton).toBeVisible();
+  async expectErrorMessage(text: string): Promise<void> {
+    await expect(this.errorMessage).toContainText(text);
   }
 }
 ```
 
 Класс экспортируется, чтобы тест мог его импортировать. Поля закрыты модификатором `private`: тесту не нужно знать, как именно Page Object находит элементы.
 
-## Constructor и объект `Page`
+Поля с локаторами объявляются с типом `Locator` и заполняются в конструкторе. Не создавайте локатор прямо в объявлении поля, например `private loginButton = this.page.getByRole(...)`, вместе с сокращённой записью конструктора: `npm run typecheck` выдаст ошибку TS2729, потому что в этот момент поле `page` ещё не заполнено.
+
+Sauce Demo размечает элементы атрибутом `data-test`, а `getByTestId` по умолчанию ищет `data-testid`. Поэтому сообщение об ошибке найдено CSS-локатором по атрибуту: `page.locator('[data-test="error"]')`.
+
+`open()` использует полный адрес, потому что `baseURL` в проекте домашних заданий указывает на другой сайт — `https://playwright.dev`.
+
+## Конструктор и объект `Page`
 
 ```ts
-constructor(private page: Page) {}
+constructor(private readonly page: Page) {
+  this.usernameInput = page.getByPlaceholder('Username');
+  // ...
+}
 ```
 
-Конструктор получает созданный Playwright объект `Page`. Сокращенная запись TypeScript одновременно объявляет закрытое поле `page` и сохраняет в нем переданное значение. Поэтому методы класса могут вызывать `this.page.goto()` и создавать локаторы.
+Конструктор получает созданный Playwright объект `Page`. Сокращенная запись TypeScript одновременно объявляет закрытое поле `page` и сохраняет в нем переданное значение. Поэтому методы класса могут вызывать `this.page.goto()`, а тело конструктора — создавать локаторы.
 
 Page Object не должен самостоятельно открывать браузер или создавать новую страницу. Тест получает `page` от Playwright и передает его в класс.
 
-## Locators внутри Page Object
+## Локаторы внутри Page Object
 
-Локаторы можно хранить в полях:
+Локаторы можно хранить в полях, которые заполняются в конструкторе:
 
 ```ts
-private emailInput = this.page.getByLabel('Email');
+private readonly usernameInput: Locator;
+
+constructor(private readonly page: Page) {
+  this.usernameInput = page.getByPlaceholder('Username');
+}
 ```
 
 Для локатора, зависящего от аргумента, удобен закрытый метод:
 
 ```ts
-private productByName(name: string) {
-  return this.page.getByRole('link', { name });
+private productCard(name: string): Locator {
+  return this.page.locator('[data-test="inventory-item"]').filter({ hasText: name });
 }
 ```
 
 Другой допустимый вариант — геттер:
 
 ```ts
-private get loginButton() {
+private get loginButton(): Locator {
   return this.page.getByRole('button', { name: 'Login' });
 }
 ```
 
 Выберите понятный для команды вариант и используйте его последовательно. Не переносите локаторы обратно в тест только ради одной проверки: сначала подумайте, какой открытый метод или результат действительно нужен сценарию.
 
-## Methods для действий пользователя
+## Методы для действий пользователя
 
 Метод действия описывает намерение пользователя, а не отдельную низкоуровневую команду:
 
 ```ts
-async fillEmail(email: string): Promise<void> {
-  await this.emailInput.fill(email);
+async fillUsername(username: string): Promise<void> {
+  await this.usernameInput.fill(username);
 }
 
 async clickLogin(): Promise<void> {
@@ -168,24 +197,24 @@ async clickLogin(): Promise<void> {
 Связанные шаги можно объединить в осмысленное действие:
 
 ```ts
-async login(email: string, password: string): Promise<void> {
-  await this.emailInput.fill(email);
+async login(username: string, password: string): Promise<void> {
+  await this.usernameInput.fill(username);
   await this.passwordInput.fill(password);
   await this.loginButton.click();
 }
 ```
 
-Названия `login()`, `open()` и `selectProduct()` объясняют цель. Названия `doEverything()`, `click1()` и `performAction()` скрывают смысл.
+Названия `login()`, `open()` и `addToCart()` объясняют цель. Названия `doEverything()`, `click1()` и `performAction()` скрывают смысл.
 
 Методы Playwright асинхронны, поэтому методы Page Object также объявляются с `async`, возвращают `Promise<void>` и ожидают действия с помощью `await`.
 
-## Methods для проверок: когда можно, а когда лучше оставить в тесте
+## Методы для проверок: когда можно, а когда лучше оставить в тесте
 
 Небольшая проверка, тесно связанная со страницей, может находиться в Page Object:
 
 ```ts
-async expectLoginButtonVisible(): Promise<void> {
-  await expect(this.loginButton).toBeVisible();
+async expectErrorMessage(text: string): Promise<void> {
+  await expect(this.errorMessage).toContainText(text);
 }
 ```
 
@@ -194,7 +223,7 @@ async expectLoginButtonVisible(): Promise<void> {
 Проверку бизнес-результата часто лучше оставить в тесте:
 
 ```ts
-await expect(page).toHaveURL('/home');
+await expect(page).toHaveURL(/inventory\.html/);
 ```
 
 Так главное ожидание сценария остается заметным. Не существует правила, по которому все проверки обязательно должны находиться только в тестах или только в Page Objects. Важно не скрывать смысл сценария и соблюдать единый подход в проекте.
@@ -202,16 +231,29 @@ await expect(page).toHaveURL('/home');
 ## Как должен выглядеть тест с Page Object
 
 ```ts
-import { test } from '@playwright/test';
-import { LoginPage } from '../src/pages/login.page';
+import { expect, test } from '@playwright/test';
+import { LoginPage } from '../../src/pages/login.page';
 
 test('user can log in with valid credentials', async ({ page }) => {
   const loginPage = new LoginPage(page);
 
   await loginPage.open();
-  await loginPage.login('qa.user@example.com', 'Password123!');
+  await loginPage.login('standard_user', 'secret_sauce');
+
+  await expect(page).toHaveURL(/inventory\.html/);
+});
+
+test('locked out user sees an error', async ({ page }) => {
+  const loginPage = new LoginPage(page);
+
+  await loginPage.open();
+  await loginPage.login('locked_out_user', 'secret_sauce');
+
+  await loginPage.expectErrorMessage('Sorry, this user has been locked out.');
 });
 ```
+
+Тест лежит в `tests/module-09/`, а Page Object — в `src/pages/`. Поэтому путь в `import` поднимается на два уровня: `'../../src/pages/login.page'`.
 
 Здесь тест описывает сценарий, а `LoginPage` содержит детали взаимодействия со страницей. Локаторы не дублируются. Если интерфейс изменится, соответствующий локатор нужно будет исправить только в классе страницы.
 
@@ -225,7 +267,7 @@ test('user can log in with valid credentials', async ({ page }) => {
 src/
   pages/
     login.page.ts
-    home.page.ts
+    inventory.page.ts
 tests/
   module-09/
     login-pom.spec.ts
@@ -235,7 +277,7 @@ Page Objects находятся отдельно от тестов, но это 
 
 ## Один Page Object — одна зона ответственности
 
-`LoginPage` должен описывать форму входа, а `HomePage` — домашнюю страницу. Не стоит помещать каталог, корзину, профиль и административную панель в один `ApplicationPage`.
+`LoginPage` должен описывать форму входа, а `InventoryPage` — страницу каталога товаров. Не стоит помещать каталог, корзину, профиль и административную панель в один `ApplicationPage`.
 
 Если класс стал слишком большим, проверьте:
 
@@ -262,7 +304,7 @@ Page Objects находятся отдельно от тестов, но это 
 ## Что обязательно понять в этом модуле
 
 - Page Object отделяет сценарий теста от деталей интерфейса.
-- Объект `Page` передается в конструктор.
+- Объект `Page` передается в конструктор, а локаторы заполняются в нем же.
 - Локаторы и повторяемые действия хранятся в классе страницы.
 - Методы называют по намерению пользователя.
 - Проверка в Page Object допустима, если она не скрывает смысл теста.
@@ -273,11 +315,11 @@ Fixtures, хранение состояния авторизации, API-тес
 ## Практика на занятии
 
 1. Откройте существующий проект в репозитории с домашними заданиями.
-2. Выберите короткий тест входа без POM.
+2. Напишите короткий тест входа в Sauce Demo без POM.
 3. Создайте `src/pages/login.page.ts`.
 4. Передайте `Page` в конструктор `LoginPage`.
 5. Перенесите локаторы формы входа в класс.
-6. Добавьте методы `open()`, `fillEmail()`, `fillPassword()`, `clickLogin()` и `login()`.
+6. Добавьте методы `open()`, `fillUsername()`, `fillPassword()`, `clickLogin()` и `login()`.
 7. Перепишите тест с использованием `LoginPage`.
 8. Убедитесь, что тест читается как последовательность шагов сценария.
 9. Запустите проверку типов и тесты.

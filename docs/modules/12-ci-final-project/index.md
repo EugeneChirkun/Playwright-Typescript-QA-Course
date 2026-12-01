@@ -86,22 +86,28 @@ on:
   push:
     branches:
       - master
-      - 'student/**'
+      - 'student/*/master'
   pull_request:
     branches:
-      - master
-      - 'student/**'
+      - 'student/*/master'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 ```
 
-`push` запускает workflow после push, а `pull_request` — для PR с указанной целевой веткой. `ubuntu-latest` выбирает Linux runner. Действие `actions/checkout` загружает код репозитория на runner.
+`push` запускает workflow после push в общую ветку `master` или в личную ветку студента `student/<имя>/master`, а `pull_request` — для PR в личную ветку. Push в ветку модуля с открытым PR запускает проверку один раз, через `pull_request`, а не дважды.
+
+Блок `concurrency` отменяет устаревший запуск, если вы отправили новые изменения, пока предыдущая проверка ещё идёт. `timeout-minutes` останавливает зависший запуск. Минуты GitHub Actions в общем приватном репозитории ограничены, поэтому лишние запуски не нужны. `ubuntu-latest` выбирает Linux runner. Действие `actions/checkout` загружает код репозитория на runner.
 
 ## 4. npm ci
 
@@ -129,10 +135,10 @@ TypeScript следует проверить до запуска тестов:
 
 ```yaml
 - name: Install Playwright browsers
-  run: npx playwright install --with-deps
+  run: npx playwright install --with-deps chromium
 ```
 
-Параметр `--with-deps` дополнительно устанавливает системные зависимости Linux, необходимые браузерам.
+Параметр `--with-deps` дополнительно устанавливает системные зависимости Linux, необходимые браузерам. В проекте домашних заданий настроен только проект `chromium`, поэтому достаточно установить один браузер.
 
 ## 7. Запуск тестов Playwright в CI
 
@@ -149,15 +155,15 @@ TypeScript следует проверить до запуска тестов:
 
 ```yaml
 - name: Upload Playwright report
-  if: always()
-  uses: actions/upload-artifact@v4
+  if: ${{ !cancelled() }}
+  uses: actions/upload-artifact@v7
   with:
     name: playwright-report
     path: playwright-report/
     retention-days: 7
 ```
 
-- `if: always()` запускает загрузку, даже если предыдущий step завершился ошибкой;
+- `if: ${{ !cancelled() }}` запускает загрузку, даже если тесты упали, но пропускает её, если запуск отменён;
 - отчет можно скачать из artifacts запуска GitHub Actions;
 - `retention-days` определяет срок хранения artifact.
 
@@ -170,22 +176,26 @@ on:
   push:
     branches:
       - master
-      - 'student/**'
+      - 'student/*/master'
   pull_request:
     branches:
-      - master
-      - 'student/**'
+      - 'student/*/master'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -197,14 +207,14 @@ jobs:
         run: npm run typecheck
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps
+        run: npx playwright install --with-deps chromium
 
       - name: Run Playwright tests
         run: npm run test
 
       - name: Upload Playwright report
-        if: always()
-        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: playwright-report/
@@ -254,16 +264,14 @@ src/
     posts.api.ts
   pages/
     login.page.ts
-    home.page.ts
+    inventory.page.ts
+  fixtures/
+    pages.fixture.ts
   test-data/
     users.ts
     posts.ts
-  helpers/
-    string.helpers.ts
 
 tests/
-  fixtures/
-    pages.fixture.ts
   module-12/
     final-ui.spec.ts
     final-api.spec.ts
@@ -286,7 +294,7 @@ homework/
 - содержать ясный assertion;
 - по возможности не дублировать жестко заданные тестовые данные.
 
-Реальная авторизация не обязательна, если подходящего демонстрационного приложения нет. Можно выбрать простой публичный сценарий из предыдущих модулей.
+Используйте Sauce Demo, Page Objects из модуля 09 и fixtures из модуля 10.
 
 ## 14. Требования к итоговому API-тесту
 
@@ -294,8 +302,8 @@ homework/
 
 - использовать fixture `request` из Playwright;
 - отправить GET- или POST-запрос;
-- проверить status code;
-- проверить response body;
+- проверить статус через `await expect(response).toBeOK()`;
+- проверить тело ответа;
 - использовать типизированные данные ответа или вспомогательную функцию.
 
 Для учебного API-теста допустимо использовать `https://jsonplaceholder.typicode.com`.
@@ -306,7 +314,7 @@ homework/
 
 - хотя бы один файл с тестовыми данными;
 - хотя бы один типизированный объект или interface;
-- хотя бы одну custom fixture, если уже существует код Page Object;
+- custom fixtures для Page Objects из модуля 10;
 - переиспользуемую вспомогательную функцию или API helper.
 
 ## 16. Ожидания от итогового PR
@@ -318,7 +326,7 @@ homework/
 - создать workflow, но ни разу не проверить его запуск;
 - забыть `npm ci` или установку браузеров Playwright;
 - не загрузить HTML report;
-- жестко записать учетные данные в коде;
+- записать в код реальные учетные данные (публичные учебные данные Sauce Demo — исключение);
 - добавить в Git `node_modules`, состояние авторизации или отчеты;
 - использовать нестабильные locators;
 - скрыть слишком много логики во вспомогательных функциях;
@@ -342,7 +350,7 @@ homework/
 - углубленная оптимизация CI;
 - параллельный запуск и sharding.
 
-Для финального проекта не требуются Docker, Kubernetes, self-hosted runners, сложные стратегии и корпоративная архитектура CI. Secrets понадобятся позже для безопасного хранения чувствительных значений; реальные учетные данные нельзя добавлять в Git или учебный пример.
+Для финального проекта не требуются Docker, Kubernetes, self-hosted runners, сложные стратегии и корпоративная архитектура CI. Secrets нужны, когда тестам требуются настоящие пароли или токены: значение хранится в настройках репозитория и передаётся в workflow через `${{ secrets.ИМЯ }}`. В этом курсе учебные данные публичные, поэтому secrets не понадобятся. Реальные учетные данные нельзя добавлять в Git.
 
 ## Практика на занятии
 

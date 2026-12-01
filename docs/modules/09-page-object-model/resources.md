@@ -8,6 +8,10 @@
 - [TypeScript: Classes](https://www.typescriptlang.org/docs/handbook/2/classes.html) — классы, конструкторы, поля, методы и модификаторы доступа.
 - [TypeScript: Modules](https://www.typescriptlang.org/docs/handbook/2/modules.html) — организация кода по файлам с помощью `export` и `import`.
 
+## Учебное приложение
+
+- [Sauce Demo](https://www.saucedemo.com/) — открытый учебный интернет-магазин от Sauce Labs для тренировки UI-автоматизации. Тестовые пользователи и пароль указаны на странице входа.
+
 ## Репозиторий с домашними заданиями
 
 - [Pw-Ts-Qa-Hw](https://github.com/EugeneChirkun/Pw-Ts-Qa-Hw) — отдельный репозиторий, в котором нужно создавать Page Objects, тесты и PR для этого модуля.

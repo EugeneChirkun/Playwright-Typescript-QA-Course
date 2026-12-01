@@ -26,6 +26,8 @@
 - [ ] Я могу отправить GET request.
 - [ ] Я могу отправить POST request.
 - [ ] Я могу проверить status code.
+- [ ] Я могу проверить успешный ответ через `await expect(response).toBeOK()`.
+- [ ] Я могу задать `baseURL` для API-тестов через `test.use`.
 - [ ] Я могу прочитать response body через `response.json()`.
 - [ ] Я могу проверить поля response body.
 - [ ] Я могу проверить response headers.

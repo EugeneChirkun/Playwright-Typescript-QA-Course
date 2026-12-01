@@ -47,20 +47,16 @@ homework/module-11-api-testing/result.md
 
 ## Задание 3. Подготовить тестовые данные API
 
-В `src/test-data/posts.ts` создайте и экспортируйте:
+Типы `CreatePostRequest` и `PostResponse` объявите и экспортируйте в `src/api/posts.api.ts`, рядом с функциями, которые их используют. Используйте поля `title`, `body` и `userId`; в `PostResponse` также предусмотрите `id`.
 
-- type `CreatePostRequest`;
-- type `PostResponse`;
-- объект `newPostData`.
-
-Используйте поля `title`, `body` и `userId`. Для response также предусмотрите `id`.
+В `src/test-data/posts.ts` создайте и экспортируйте объект `newPostData` с типом `CreatePostRequest`, импортированным из `src/api/posts.api.ts`.
 
 ## Задание 4. Написать базовые API-тесты
 
-В `tests/module-11/api-basics.spec.ts` с помощью fixture `request` создайте тесты, которые:
+В `tests/module-11/api-basics.spec.ts` задайте `test.use({ baseURL: 'https://jsonplaceholder.typicode.com' })` и с помощью fixture `request` создайте тесты, которые:
 
 - получают публикацию по идентификатору через `GET`;
-- проверяют status code;
+- проверяют успешный статус через `await expect(response).toBeOK()` и точный status code;
 - проверяют поля response body;
 - проверяют header `content-type`;
 - отправляют `POST` для новой публикации;
@@ -74,7 +70,7 @@ homework/module-11-api-testing/result.md
 - `createPost(request: APIRequestContext, data: CreatePostRequest): Promise<PostResponse>`;
 - по желанию — `deletePost(request: APIRequestContext, postId: number): Promise<void>`.
 
-Импортируйте `APIRequestContext` из Playwright. Повторяющийся код запроса разместите внутри функций, но оставьте важные для сценария проверки в тесте.
+Импортируйте `APIRequestContext` из Playwright. Адрес API храните в одной константе файла. Повторяющийся код запроса разместите внутри функций, но оставьте важные для сценария проверки в тесте.
 
 ## Задание 6. Написать тесты со вспомогательными функциями
 
@@ -91,7 +87,7 @@ npm run typecheck
 npm run test
 ```
 
-Если тест не проходит из-за особенностей публичного демонстрационного API или отсутствия реального сохранения данных, опишите это в `result.md`. Проверка TypeScript при этом должна проходить.
+Все тесты должны проходить. JSONPlaceholder только имитирует создание и удаление: не проверяйте, что созданная публикация потом находится через `GET`.
 
 ## Задание 8. Заполнить result.md
 

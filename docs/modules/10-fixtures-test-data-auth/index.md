@@ -32,7 +32,9 @@
 
 ## Почему это важно для Automation QA
 
-В реальных проектах тесты часто требуют одинакового пользователя, Page Object, набора данных или состояния авторизации. Дублирование усложняет чтение, ревью и изменение тестов. Fixtures позволяют вынести повторяющуюся подготовку в одно место, организованные test data делают намерение сценария понятнее, а auth setup избавляет от входа через UI в каждом тесте.
+В реальных проектах тесты часто требуют одинакового пользователя, Page Object, набора данных или состояния авторизации. Дублирование усложняет чтение, ревью и изменение тестов. Fixtures позволяют вынести повторяющуюся подготовку в одно место, организованные тестовые данные делают намерение сценария понятнее, а подготовка авторизации (auth setup) избавляет от входа через UI в каждом тесте.
+
+Практика модуля, как и в модуле 09, выполняется на учебном магазине Sauce Demo.
 
 ## Темы модуля
 
@@ -56,7 +58,7 @@ import { test, expect } from '@playwright/test';
 test('homepage has title', async ({ page }) => {
   await page.goto('/');
 
-  await expect(page).toHaveTitle(/Example/);
+  await expect(page).toHaveTitle(/Playwright/);
 });
 ```
 
@@ -90,24 +92,24 @@ test('browser name example', async ({ page, browserName }) => {
 
 ```ts
 import { test, expect } from '@playwright/test';
-import { LoginPage } from '../src/pages/login.page';
+import { LoginPage } from '../../src/pages/login.page';
 
-test('admin can open dashboard', async ({ page }) => {
+test('standard user sees products', async ({ page }) => {
   const loginPage = new LoginPage(page);
 
   await loginPage.open();
-  await loginPage.login('admin@example.com', 'Password123!');
+  await loginPage.login('standard_user', 'secret_sauce');
 
-  await expect(page.getByText('Dashboard')).toBeVisible();
+  await expect(page.locator('[data-test="title"]')).toHaveText('Products');
 });
 
-test('manager can open dashboard', async ({ page }) => {
+test('problem user sees products', async ({ page }) => {
   const loginPage = new LoginPage(page);
 
   await loginPage.open();
-  await loginPage.login('manager@example.com', 'Password123!');
+  await loginPage.login('problem_user', 'secret_sauce');
 
-  await expect(page.getByText('Dashboard')).toBeVisible();
+  await expect(page.locator('[data-test="title"]')).toHaveText('Products');
 });
 ```
 
@@ -115,72 +117,82 @@ test('manager can open dashboard', async ({ page }) => {
 
 ## 4. Организация test data
 
-Test data лучше хранить отдельно от логики теста.
+Тестовые данные лучше хранить отдельно от логики теста.
 
 ```ts
 // src/test-data/users.ts
-export type UserRole = 'admin' | 'manager' | 'viewer';
+export type UserKind = 'standard' | 'locked' | 'problem';
 
 export interface TestUser {
-  email: string;
+  username: string;
   password: string;
-  role: UserRole;
+  kind: UserKind;
 }
 
-export const adminUser: TestUser = {
-  email: 'admin@example.com',
-  password: 'Password123!',
-  role: 'admin',
+export const standardUser: TestUser = {
+  username: 'standard_user',
+  password: 'secret_sauce',
+  kind: 'standard',
 };
 
-export const managerUser: TestUser = {
-  email: 'manager@example.com',
-  password: 'Password123!',
-  role: 'manager',
+export const lockedOutUser: TestUser = {
+  username: 'locked_out_user',
+  password: 'secret_sauce',
+  kind: 'locked',
 };
 ```
 
-Такие данные можно переиспользовать. Union type ограничивает допустимые роли, а тест импортирует пользователя вместо повторения значений. В учебных примерах используйте только демонстрационные учетные данные.
+Такие данные можно переиспользовать. Union type ограничивает допустимые виды пользователей, а тест импортирует пользователя вместо повторения значений.
+
+Пароль Sauce Demo — публичные учебные данные, поэтому его можно хранить в коде. Настоящие логины и пароли в репозиторий не добавляют: их читают из переменных окружения, например `process.env.APP_PASSWORD`, а в CI передают через секреты GitHub Actions. Об этом — в модуле 12.
 
 ## 5. Custom fixture
 
 Custom fixture — fixture, которую мы создаем для потребностей своего проекта.
 
 ```ts
-// tests/fixtures/pages.fixture.ts
+// src/fixtures/pages.fixture.ts
 import { test as base } from '@playwright/test';
-import { LoginPage } from '../../src/pages/login.page';
+import { InventoryPage } from '../pages/inventory.page';
+import { LoginPage } from '../pages/login.page';
 
 type Pages = {
   loginPage: LoginPage;
+  inventoryPage: InventoryPage;
 };
 
 export const test = base.extend<Pages>({
   loginPage: async ({ page }, use) => {
-    const loginPage = new LoginPage(page);
-
-    await use(loginPage);
+    await use(new LoginPage(page));
+  },
+  inventoryPage: async ({ page }, use) => {
+    await use(new InventoryPage(page));
   },
 });
 
 export { expect } from '@playwright/test';
 ```
 
-`base.extend` создает расширенную версию `test`. Новая fixture `loginPage` становится доступна тестам, а `use(loginPage)` передает подготовленный объект в выполняемый тест.
+`base.extend` создает расширенную версию `test`. Новые fixtures `loginPage` и `inventoryPage` становятся доступны тестам, а `use(...)` передает подготовленный объект в выполняемый тест.
+
+Fixtures хранятся в `src/fixtures/`, рядом с Page Objects из `src/pages/`: это переиспользуемый код, а не тесты.
 
 ## 6. Тест с custom fixture
 
 ```ts
-import { test, expect } from './fixtures/pages.fixture';
+// tests/module-10/fixtures-auth.spec.ts
+import { test } from '../../src/fixtures/pages.fixture';
+import { lockedOutUser } from '../../src/test-data/users';
 
-test('login page has login button', async ({ loginPage }) => {
+test('locked out user sees an error', async ({ loginPage }) => {
   await loginPage.open();
+  await loginPage.login(lockedOutUser.username, lockedOutUser.password);
 
-  await loginPage.expectLoginButtonVisible();
+  await loginPage.expectErrorMessage('Sorry, this user has been locked out.');
 });
 ```
 
-Тест больше не создает `LoginPage` вручную. Подготовка находится в fixture, поэтому сценарий стал короче и яснее. Импортированный `expect` доступен, когда сценарию нужны дополнительные проверки.
+Тест больше не создает `LoginPage` вручную. Подготовка находится в fixture, поэтому сценарий стал короче и яснее. Если сценарию нужны дополнительные проверки, импортируйте из того же файла и `expect`.
 
 ## 7. Как работает `test.extend`
 
@@ -196,12 +208,13 @@ test('login page has login button', async ({ loginPage }) => {
 
 ## 8. Fixtures и Page Object Model
 
-Fixtures часто применяют вместе с Page Object Model. Например, одна fixture предоставляет `LoginPage`, а другая — `DashboardPage`. Позже список можно расширить:
+Fixtures часто применяют вместе с Page Object Model. Например, одна fixture предоставляет `LoginPage`, а другая — `InventoryPage`. Позже список можно расширить, например страницей корзины:
 
 ```ts
 type Pages = {
   loginPage: LoginPage;
-  dashboardPage: DashboardPage;
+  inventoryPage: InventoryPage;
+  cartPage: CartPage;
 };
 ```
 
@@ -220,7 +233,7 @@ type Pages = {
 
 ## 10. Что такое `storageState`
 
-`storageState` — сохраненное состояние браузера: cookies, local storage и связанные с авторизацией браузерные данные. Если приложение сохраняет результат входа в cookies или local storage, Playwright может записать это состояние в файл и загрузить его для следующих тестов.
+`storageState` — сохраненное состояние браузера: cookies, local storage и связанные с авторизацией браузерные данные. Если приложение сохраняет результат входа в cookies или local storage, Playwright может записать это состояние в файл и загрузить его для следующих тестов. Sauce Demo, например, хранит вход в cookie `session-username`.
 
 ```ts
 await page.context().storageState({ path: 'playwright/.auth/user.json' });
@@ -231,49 +244,66 @@ await page.context().storageState({ path: 'playwright/.auth/user.json' });
 ## 11. Файл auth setup
 
 ```ts
-// tests/auth.setup.ts
-import { test as setup } from '@playwright/test';
-import { LoginPage } from '../src/pages/login.page';
-import { adminUser } from '../src/test-data/users';
+// tests/module-10/auth.setup.ts
+import { expect, test as setup } from '@playwright/test';
+import { LoginPage } from '../../src/pages/login.page';
+import { standardUser } from '../../src/test-data/users';
 
-setup('authenticate as admin', async ({ page }) => {
+setup('authenticate as standard user', async ({ page }) => {
   const loginPage = new LoginPage(page);
 
   await loginPage.open();
-  await loginPage.login(adminUser.email, adminUser.password);
+  await loginPage.login(standardUser.username, standardUser.password);
+  await expect(page).toHaveURL(/inventory\.html/);
 
-  await page.context().storageState({ path: 'playwright/.auth/admin.json' });
+  await page.context().storageState({ path: 'playwright/.auth/standard-user.json' });
 });
 ```
 
-Этот setup выполняет вход один раз и сохраняет состояние. Затем его могут использовать обычные тесты. В реальном проекте после входа стоит дождаться признака успешной авторизации перед сохранением файла.
+Этот setup выполняет вход один раз и сохраняет состояние. Затем его могут использовать обычные тесты. Перед сохранением файла setup дожидается признака успешного входа — адреса каталога. Иначе в файл может попасть состояние до входа.
 
 ## 12. Использование `storageState` в конфигурации
 
-```ts
-// playwright.config.ts
-import { defineConfig, devices } from '@playwright/test';
+Не заменяйте весь `playwright.config.ts`: `baseURL`, `retries`, отчёты и trace должны остаться. Измените только массив `projects`:
 
-export default defineConfig({
-  testDir: './tests',
-  projects: [
-    {
-      name: 'setup',
-      testMatch: /.*\.setup\.ts/,
+```ts
+// playwright.config.ts — только массив projects
+projects: [
+  {
+    name: 'setup',
+    testMatch: /.*\.setup\.ts/,
+  },
+  {
+    name: 'chromium',
+    use: { ...devices['Desktop Chrome'] },
+    testIgnore: /.*\.auth\.spec\.ts/,
+  },
+  {
+    name: 'chromium-auth',
+    testMatch: /.*\.auth\.spec\.ts/,
+    use: {
+      ...devices['Desktop Chrome'],
+      storageState: 'playwright/.auth/standard-user.json',
     },
-    {
-      name: 'chromium',
-      use: {
-        ...devices['Desktop Chrome'],
-        storageState: 'playwright/.auth/admin.json',
-      },
-      dependencies: ['setup'],
-    },
-  ],
-});
+    dependencies: ['setup'],
+  },
+],
 ```
 
-Setup project запускается первым. Проект `chromium` зависит от него и начинает тесты с сохраненным состоянием авторизации. На этом этапе достаточно понимать эту связь без углубления в сложные зависимости проектов.
+Setup project запускается первым. Проект `chromium-auth` зависит от него и начинает тесты с сохраненным состоянием авторизации. Он запускает только файлы с окончанием `.auth.spec.ts`, а обычный проект `chromium` их пропускает. Так тесты из модулей 07–09, которым вход не нужен, не получают чужое состояние.
+
+Тест в файле `*.auth.spec.ts` открывает каталог сразу, без формы входа:
+
+```ts
+// tests/module-10/inventory.auth.spec.ts
+import { expect, test } from '@playwright/test';
+
+test('saved session opens inventory without login', async ({ page }) => {
+  await page.goto('https://www.saucedemo.com/inventory.html');
+
+  await expect(page.locator('[data-test="title"]')).toHaveText('Products');
+});
+```
 
 ## 13. Безопасность
 
@@ -290,9 +320,9 @@ playwright/.auth/
 Auth setup может получать пользователя из единого файла данных:
 
 ```ts
-import { adminUser } from '../src/test-data/users';
+import { standardUser } from '../../src/test-data/users';
 
-await loginPage.login(adminUser.email, adminUser.password);
+await loginPage.login(standardUser.username, standardUser.password);
 ```
 
 Учетные данные не разбросаны по тестам. Если демонстрационные данные изменятся, достаточно обновить одно место.
@@ -333,13 +363,13 @@ await loginPage.login(adminUser.email, adminUser.password);
 3. Переключитесь на личную ветку `master` и получите обновления.
 4. Переключитесь на ветку модуля 10.
 5. Перед работой добавьте в нее изменения из личной ветки `master`.
-6. Создайте файл test data.
+6. Создайте файл с тестовыми данными для пользователей Sauce Demo.
 7. Создайте custom fixture для Page Objects.
 8. Напишите один тест с custom fixture.
-9. Добавьте простой пример auth setup.
+9. Добавьте auth setup и проект `chromium-auth` в `playwright.config.ts`.
 10. Добавьте auth-каталог в `.gitignore`.
-11. Запустите typecheck.
-12. Запустите тесты, если учебное приложение поддерживает нужный сценарий.
+11. Запустите `npm run typecheck`.
+12. Запустите тесты и убедитесь, что setup выполняется перед тестом с сохраненным состоянием.
 
 ```bash
 git fetch origin

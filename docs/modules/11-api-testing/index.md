@@ -153,7 +153,25 @@ test('get post by id', async ({ request }) => {
 });
 ```
 
-`request` — встроенная fixture Playwright. Метод `request.get()` отправляет GET request, `response.status()` возвращает status code, а `response.json()` читает JSON из response body.
+`request` — встроенная fixture Playwright. Метод `request.get()` отправляет GET-запрос, `response.status()` возвращает status code, а `response.json()` читает JSON из тела ответа.
+
+### Общий адрес API
+
+Чтобы не повторять адрес API в каждом запросе, задайте `baseURL` для файла с API-тестами:
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test.use({ baseURL: 'https://jsonplaceholder.typicode.com' });
+
+test('get post by id', async ({ request }) => {
+  const response = await request.get('/posts/1');
+
+  await expect(response).toBeOK();
+});
+```
+
+`baseURL` из `playwright.config.ts` действует и на `request`. В проекте домашних заданий он указывает на `https://playwright.dev`, поэтому без `test.use(...)` запрос `/posts/1` уйдёт на другой сайт. В примерах урока полный адрес оставлен для наглядности, а в своих тестах используйте `test.use({ baseURL })` или константу в API-клиенте.
 
 ## 7. Проверка response body
 
@@ -164,7 +182,7 @@ test('post has expected fields', async ({ request }) => {
   const response = await request.get('https://jsonplaceholder.typicode.com/posts/1');
   const body = await response.json();
 
-  expect(response.ok()).toBeTruthy();
+  await expect(response).toBeOK();
   expect(body).toHaveProperty('id');
   expect(body).toHaveProperty('title');
   expect(body).toHaveProperty('body');
@@ -172,7 +190,7 @@ test('post has expected fields', async ({ request }) => {
 });
 ```
 
-`response.ok()` возвращает `true` для успешных status codes из диапазона 2xx. Поля body можно проверять знакомыми assertions Playwright.
+`await expect(response).toBeOK()` проверяет, что status code входит в диапазон 2xx. Если проверка упадёт, Playwright покажет статус и тело ответа, поэтому это удобнее, чем `expect(response.ok()).toBeTruthy()`. Поля тела ответа можно проверять знакомыми assertions Playwright.
 
 ## 8. Проверка headers
 
@@ -283,6 +301,8 @@ Type помогает читать структуру response и получат
 ```ts
 import { APIRequestContext, expect } from '@playwright/test';
 
+const API_URL = 'https://jsonplaceholder.typicode.com';
+
 export type PostResponse = {
   userId: number;
   id: number;
@@ -294,9 +314,9 @@ export async function getPostById(
   request: APIRequestContext,
   postId: number,
 ): Promise<PostResponse> {
-  const response = await request.get(`https://jsonplaceholder.typicode.com/posts/${postId}`);
+  const response = await request.get(`${API_URL}/posts/${postId}`);
 
-  expect(response.status()).toBe(200);
+  await expect(response).toBeOK();
 
   return await response.json() as PostResponse;
 }
@@ -342,15 +362,16 @@ API может поддерживать UI-тесты:
 - удалить тестовые данные через API после теста.
 
 ```ts
-import { test } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 
 test('UI and API can support each other', async ({ page, request }) => {
   const apiResponse = await request.get('https://jsonplaceholder.typicode.com/posts/1');
+  await expect(apiResponse).toBeOK();
   const post = await apiResponse.json();
+  expect(post.title).toBeTruthy();
 
   await page.goto('/');
-
-  console.log(post.title);
+  await expect(page).toHaveTitle(/Playwright/);
 });
 ```
 
@@ -361,12 +382,16 @@ test('UI and API can support each other', async ({ page, request }) => {
 Как обсуждалось в модуле 10, доступ может зависеть от состояния аутентификации. API может ожидать token, cookie, session или специальный header.
 
 ```ts
-await request.get('/api/user', {
+const token = process.env.API_TOKEN;
+
+await request.get('https://api.example.com/user', {
   headers: {
     Authorization: `Bearer ${token}`,
   },
 });
 ```
+
+Это пример для приложения с авторизацией: у JSONPlaceholder её нет. Токен читается из переменной окружения `API_TOKEN`, а не хранится в коде.
 
 В этом модуле достаточно понимать назначение authorization header. Сложные схемы и внутреннее устройство OAuth здесь не рассматриваются. Реальные tokens и пароли нельзя добавлять в код и Git.
 

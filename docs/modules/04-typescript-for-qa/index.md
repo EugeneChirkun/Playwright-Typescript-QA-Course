@@ -178,12 +178,30 @@ for (const user of users) {
 
 ## 6. Фильтрация test data
 
-`filter` создает новый массив только с теми элементами, которые подходят под условие.
+`filter` создает новый массив только с теми элементами, которые подходят под условие. Условие передают в `filter` как функцию. Чаще всего ее записывают коротко — в виде стрелочной функции.
+
+Сравните обычную и стрелочную функцию с одинаковой проверкой:
+
+```ts
+function isActiveUser(user: TestUser): boolean {
+  return user.isActive;
+}
+
+const isActive = (user: TestUser): boolean => user.isActive;
+```
+
+Запись `(user) => user.isActive` читается так: «для пользователя `user` вернуть `user.isActive`». Если тело стрелочной функции состоит из одного выражения, фигурные скобки и `return` можно не писать.
+
+Функцию, которую передают в другую функцию, называют функцией обратного вызова (callback). `filter` вызывает ее для каждого элемента массива и оставляет в новом массиве только те элементы, для которых она вернула `true`:
 
 ```ts
 const activeUsers = users.filter((user) => user.isActive);
 const adminUsers = users.filter((user) => user.role === 'admin');
 ```
+
+Тип параметра `user` здесь указывать не нужно: TypeScript понимает его из типа массива `TestUser[]`.
+
+Стрелочные функции будут встречаться постоянно: каждый тест Playwright записывается как `async ({ page }) => { ... }`.
 
 Это полезно, когда тесту нужны не все данные, а только активные пользователи, администраторы или тест-кейсы с определенным статусом. На этом этапе достаточно понимать практическую идею: `filter` помогает выбрать подходящие элементы из массива.
 
@@ -225,6 +243,8 @@ const admin = createTestUser('admin');
 const viewer = createTestUser('viewer');
 ```
 
+Запись `role,` внутри объекта — сокращение для `role: role`. Если имя поля совпадает с именем переменной, его можно написать один раз.
+
 Такой шаблон пригодится позже, когда тестам понадобятся разные пользователи, формы и наборы данных.
 
 ## 9. `export` и `import`
@@ -232,7 +252,7 @@ const viewer = createTestUser('viewer');
 Когда код растет, его нужно разделять на файлы: отдельно типы, отдельно данные, отдельно helper functions.
 
 ```ts
-// src/training/module-04/types.ts
+// homework/module-04-typescript-for-qa/exercises/types.ts
 export type UserRole = 'admin' | 'manager' | 'viewer';
 
 export interface TestUser {
@@ -244,7 +264,7 @@ export interface TestUser {
 ```
 
 ```ts
-// src/training/module-04/users.ts
+// homework/module-04-typescript-for-qa/exercises/users.ts
 import { TestUser } from './types';
 
 export const viewerUser: TestUser = {
@@ -257,12 +277,20 @@ export const viewerUser: TestUser = {
 
 `export` делает тип, объект или функцию доступными для других файлов. `import` позволяет использовать их в другом файле. Это будет важно для Page Objects, helper functions и test data в следующих модулях.
 
+Путь в `import` указывается без расширения `.ts`: `'./types'`, а не `'./types.ts'`.
+
+Код из нескольких файлов запускают через файл, который все собирает, например `index.ts`. Импорты из соседних файлов подключатся автоматически:
+
+```bash
+npm run exercise homework/module-04-typescript-for-qa/exercises/index.ts
+```
+
 ## 10. Где хранить такой код в проекте
 
-Для практики модуля 04 TypeScript-код нужно размещать в отдельном репозиторий домашних заданий в папке:
+Для практики модуля 04 TypeScript-код нужно размещать в репозитории домашних заданий в папке:
 
 ```text
-src/training/module-04-typescript-for-qa/
+homework/module-04-typescript-for-qa/exercises/
 ```
 
 Письменный итог домашнего задания нужно разместить в файле:
@@ -271,7 +299,7 @@ src/training/module-04-typescript-for-qa/
 homework/module-04-typescript-for-qa/result.md
 ```
 
-`src/` используется для переиспользуемого TypeScript-кода. `homework/` используется для письменных итогов, кратких объяснений и скриншотов. Позже Playwright-тесты будут размещаться в `tests/`.
+`homework/` используется для упражнений по TypeScript, письменных итогов и скриншотов. `src/` понадобится позже для переиспользуемого кода: Page Objects, fixtures и API-клиентов. Playwright-тесты будут размещаться в `tests/`.
 
 ## 11. Типичные ошибки
 
@@ -295,12 +323,12 @@ homework/module-04-typescript-for-qa/result.md
 3. Переключитесь на личную ветку `master` и получите обновления.
 4. Переключитесь на ветку модуля 04.
 5. Перед началом работы влейте личную ветку `master` в ветку модуля 04.
-6. Создайте папку `src/training/module-04-typescript-for-qa/`.
+6. Откройте папку `homework/module-04-typescript-for-qa/exercises/`.
 7. Создайте типизированных пользователей.
 8. Создайте типизированные тест-кейсы.
 9. Создайте helper functions.
 10. Разделите код на файлы с помощью `export` и `import`.
-11. Запустите typecheck.
+11. Запустите `index.ts` через `npm run exercise` и проверьте типы через `npm run typecheck`.
 
 ```bash
 git fetch origin
@@ -314,6 +342,7 @@ git push
 ```
 
 ```bash
+npm run exercise homework/module-04-typescript-for-qa/exercises/index.ts
 npm run typecheck
 ```
 
@@ -327,6 +356,7 @@ npm run typecheck
 * Что такое optional property?
 * Что такое массив типизированных объектов?
 * Что делает `filter`?
+* Как читается стрелочная функция `(user) => user.isActive`?
 * Что такое helper function?
 * Почему параметры функции должны иметь типы?
 * Что такое тип возвращаемого значения функции?

@@ -6,7 +6,7 @@
 
 Цель — закрепить async/await и Promise на небольших примерах TypeScript. Работа выполняется в отдельном репозитории домашних заданий, а не в репозитории документации курса.
 
-Перед началом нужно обновить ветку модуля 05 из личной ветки `master`. Затем необходимо создать TypeScript-файлы в `src/training/module-05-async-await-promises/`, заполнить `homework/module-05-async-await-promises/result.md`, запустить `npm run typecheck` и открыть PR в личную ветку `master`.
+Перед началом нужно обновить ветку модуля 05 из личной ветки `master`. Затем необходимо создать TypeScript-файлы в `homework/module-05-async-await-promises/exercises/`, заполнить `homework/module-05-async-await-promises/result.md`, запустить `index.ts` через `npm run exercise`, проверить типы через `npm run typecheck` и открыть PR в личную ветку `master`.
 
 ## Задание 1. Подготовить ветку модуля 05
 
@@ -25,23 +25,25 @@ git push
 
 ## Задание 2. Создать файлы для упражнений
 
-Создайте каталог:
+Файлы с кодом создавайте в папке:
 
 ```text
-src/training/module-05-async-await-promises/
+homework/module-05-async-await-promises/exercises/
 ```
 
 Подготовьте файлы:
 
 ```text
-src/training/module-05-async-await-promises/01-promises.ts
-src/training/module-05-async-await-promises/02-async-await.ts
-src/training/module-05-async-await-promises/03-missing-await.ts
-src/training/module-05-async-await-promises/04-try-catch.ts
-src/training/module-05-async-await-promises/05-promise-all.ts
-src/training/module-05-async-await-promises/index.ts
+homework/module-05-async-await-promises/exercises/01-promises.ts
+homework/module-05-async-await-promises/exercises/02-async-await.ts
+homework/module-05-async-await-promises/exercises/03-missing-await.ts
+homework/module-05-async-await-promises/exercises/04-try-catch.ts
+homework/module-05-async-await-promises/exercises/05-promise-all.ts
+homework/module-05-async-await-promises/exercises/index.ts
 homework/module-05-async-await-promises/result.md
 ```
+
+Функции, которые понадобятся в `index.ts`, объявляйте с `export`, например `export async function printLoginData()`.
 
 ## Задание 3. Основы Promise
 
@@ -75,34 +77,22 @@ function waitForMessage(): Promise<string> {
 
 ## Задание 5. Пропущенный `await`
 
-В `03-missing-await.ts` добавьте один неверный пример с пропущенным `await` и один исправленный пример с `await`. Если неверный пример нарушает typecheck, оставьте его закомментированным.
+В `03-missing-await.ts` добавьте один неверный пример с пропущенным `await` и один исправленный пример с `await`.
 
-В `result.md` объясните своими словами, почему пропущенный `await` опасен для автоматизированных тестов.
+Запустите файл через `npm run exercise` и посмотрите, что выводится в неверном примере вместо значения. Затем запустите `npm run typecheck` и проверьте, находит ли он эту ошибку.
+
+Добавьте второй неверный пример, который typecheck находит, например вызов `toUpperCase()` у Promise вместо строки. Оставьте его закомментированным и допишите в комментарии текст ошибки TypeScript.
+
+В `result.md` опишите, что вывел неверный пример и почему typecheck находит не каждый пропущенный `await`. Также объясните своими словами, почему пропущенный `await` опасен для автоматизированных тестов.
 
 ## Задание 6. try/catch
 
 В `04-try-catch.ts` создайте:
 
-- асинхронную функцию, которая выбрасывает ошибку;
-- функцию, которая вызывает её внутри `try/catch`;
-- понятные сообщения для успешного и ошибочного исходов.
+- `getTestRun(id: number): Promise<string>` — возвращает строку `Run #<id>: passed`, если `id` больше 0, и выбрасывает ошибку `Test run not found` для остальных значений;
+- `printTestRun(id: number): Promise<void>` — вызывает `getTestRun` внутри `try/catch` и выводит результат или понятное сообщение об ошибке.
 
-```ts
-async function getUserFromService(): Promise<string> {
-  throw new Error('User service is not available');
-}
-
-async function checkUserService(): Promise<void> {
-  try {
-    const user = await getUserFromService();
-
-    console.log(user);
-  } catch (error) {
-    console.log('Could not get user from service');
-    console.log(error);
-  }
-}
-```
+Вызовите `printTestRun` дважды: с существующим и с несуществующим идентификатором. При запуске в выводе должны появиться оба исхода: успешный и ошибочный.
 
 ## Задание 7. Promise.all
 
@@ -116,11 +106,36 @@ async function checkUserService(): Promise<void> {
 
 ## Задание 8. Подготовить index.ts
 
-В `index.ts` импортируйте или вызовите несколько функций из файлов с упражнениями. Не усложняйте точку входа и убедитесь, что typecheck проходит.
+В `index.ts` импортируйте функции из файлов с упражнениями и вызовите их внутри асинхронной функции `main`:
 
-Если работа с импортами и экспортами пока вызывает затруднения, можно оставить примеры независимыми. В любом случае `npm run typecheck` должен завершаться без ошибок.
+```ts
+import { printLoginData } from './02-async-await';
+import { printTestRun } from './04-try-catch';
+import { loadUserData } from './05-promise-all';
 
-## Задание 9. Запустить typecheck
+async function main(): Promise<void> {
+  await printLoginData();
+  await printTestRun(1);
+  await printTestRun(0);
+  await loadUserData();
+}
+
+void main();
+```
+
+Не пишите `await` на верхнем уровне файла, вне `main`: такой код не пройдёт typecheck (ошибка TS1309) и не запустится.
+
+## Задание 9. Запустить код и проверку типов
+
+Запустите `index.ts`:
+
+```bash
+npm run exercise homework/module-05-async-await-promises/exercises/index.ts
+```
+
+Проверьте, что вывод идёт в ожидаемом порядке и что ошибочный вызов `printTestRun` вывел понятное сообщение, а не остановил программу.
+
+Затем проверьте типы:
 
 ```bash
 npm run typecheck
@@ -135,6 +150,7 @@ npm run typecheck
 - текущую ветку;
 - созданные файлы;
 - выполненные команды;
+- вывод `index.ts`, запущенного через `npm run exercise`;
 - прошёл ли `npm run typecheck`;
 - краткое объяснение Promise;
 - краткое объяснение `async`-функции;
@@ -163,7 +179,8 @@ compare: student/{student-name-slug}/module-05-async-await-promises
 ## Ожидаемый результат
 
 - [ ] Ветка модуля 05 обновлена из личной ветки `master` до начала работы.
-- [ ] TypeScript-файлы созданы в `src/training/module-05-async-await-promises/`.
+- [ ] TypeScript-файлы созданы в `homework/module-05-async-await-promises/exercises/`.
+- [ ] `index.ts` запускается через `npm run exercise` и выводит успешный и ошибочный исходы `printTestRun`.
 - [ ] Файл `result.md` заполнен.
 - [ ] `npm run typecheck` проходит без ошибок.
 - [ ] Изменения сохранены в commit и отправлены в удалённый репозиторий.

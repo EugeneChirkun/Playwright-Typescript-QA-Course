@@ -29,7 +29,8 @@
 - использовать `if`;
 - использовать `for...of`;
 - понимать базовые type annotations;
-- читать простые TypeScript errors.
+- запускать файл с упражнением и проверять типы;
+- читать простые ошибки TypeScript.
 
 ## Важно: это не весь JavaScript и не весь TypeScript
 
@@ -48,6 +49,7 @@ TypeScript помогает раньше находить ошибки: напр
 
 ## Темы модуля
 
+- TypeScript и JavaScript: как запускается код;
 - значения и переменные;
 - `let` и `const`;
 - строки, числа и boolean;
@@ -64,7 +66,26 @@ TypeScript помогает раньше находить ошибки: напр
 - простой `interface`;
 - optional property;
 - union type;
-- TypeScript errors.
+- ошибки TypeScript.
+
+## TypeScript и JavaScript: как запускается код
+
+JavaScript — язык, который выполняют браузер и Node.js. TypeScript — это JavaScript с типами: вы пишете тот же код, но дополнительно указываете, какие значения ожидаются.
+
+Перед запуском типы удаляются, и выполняется обычный JavaScript. Поэтому при работе с TypeScript используются две разные команды:
+
+- `npm run exercise` запускает файл и показывает в терминале результат `console.log`;
+- `npm run typecheck` проверяет типы во всём проекте, но код не запускает.
+
+Пример запуска файла с упражнением:
+
+```bash
+npm run exercise homework/module-03-typescript-basics/exercises/01-values-variables.ts
+```
+
+`npm run exercise` выполнит файл даже с ошибкой типов. Ошибки типов находит только `npm run typecheck`, поэтому перед отправкой домашнего задания запускайте обе команды.
+
+Если команда `npm run exercise` не найдена, обновите ветку модуля из личной ветки `master` или обратитесь к преподавателю.
 
 ## 1. Значения и переменные
 
@@ -334,9 +355,9 @@ const role: UserRole = 'admin';
 const priority: TestPriority = 'high';
 ```
 
-## 15. Как читать TypeScript errors
+## 15. Как читать ошибки TypeScript
 
-TypeScript error обычно показывает файл, строку и причину проблемы. Сначала внимательно прочитайте сообщение, затем посмотрите на подсветку в VS Code. Ошибка до запуска кода полезна: её можно исправить раньше, чем она попадёт в тестовый запуск.
+Ошибка TypeScript обычно показывает файл, строку и причину проблемы. Сначала внимательно прочитайте сообщение, затем посмотрите на подсветку в VS Code. Ошибка до запуска кода полезна: её можно исправить раньше, чем она попадёт в тестовый запуск.
 
 ```ts
 const retryCount: number = 'three';
@@ -353,7 +374,8 @@ const retryCount: number = 'three';
 - функции;
 - `if`;
 - `for...of`;
-- чтение TypeScript errors.
+- запуск файла через `npm run exercise` и проверка типов через `npm run typecheck`;
+- чтение ошибок TypeScript.
 
 ## Что пока достаточно узнать обзорно
 
@@ -379,7 +401,8 @@ const retryCount: number = 'three';
 11. Добавить `if`.
 12. Написать простые функции.
 13. Добавить первый `type` и первый `interface`.
-14. Запустить `npm run typecheck`.
+14. Запустить один файл через `npm run exercise` и посмотреть вывод в терминале.
+15. Запустить `npm run typecheck`.
 
 ```bash
 git fetch origin
@@ -392,9 +415,10 @@ git merge origin/student/{student-name-slug}/master
 git push
 ```
 
-Затем запустите проверку типов:
+Затем запустите файл с упражнением и проверку типов:
 
 ```bash
+npm run exercise homework/module-03-typescript-basics/exercises/01-values-variables.ts
 npm run typecheck
 ```
 
@@ -421,8 +445,9 @@ npm run typecheck
 - Для чего используют `interface`?
 - Что такое optional property?
 - Что такое union type?
-- Почему TypeScript errors полезны?
+- Почему ошибки TypeScript полезны?
+- Чем `npm run exercise` отличается от `npm run typecheck`?
 
 ## Краткий итог
 
-В этом модуле вы получили минимальную JavaScript- и TypeScript-основу для дальнейшего движения к Automation QA. Теперь вы можете писать простой типизированный код, читать базовые TypeScript errors и понимать основные конструкции, которые позже встретятся в Playwright-тестах. Более глубокая работа с TypeScript для QA продолжится в модуле 04.
+В этом модуле вы получили минимальную JavaScript- и TypeScript-основу для дальнейшего движения к Automation QA. Теперь вы можете писать простой типизированный код, читать базовые ошибки TypeScript и понимать основные конструкции, которые позже встретятся в Playwright-тестах. Более глубокая работа с TypeScript для QA продолжится в модуле 04.

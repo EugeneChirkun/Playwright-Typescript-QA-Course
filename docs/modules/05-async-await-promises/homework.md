@@ -6,11 +6,11 @@
 
 Цель — закрепить async/await и Promise на небольших примерах TypeScript. Работа выполняется в отдельном репозитории домашних заданий, а не в репозитории документации курса.
 
-Перед началом нужно обновить ветку модуля 05 из личной ветки `master`. Затем необходимо создать TypeScript-файлы в `homework/module-05-async-await-promises/exercises/`, заполнить `homework/module-05-async-await-promises/result.md`, запустить `index.ts` через `npm run exercise`, проверить типы через `npm run typecheck` и открыть PR в личную ветку `master`.
+Перед началом нужно обновить ветку модуля 05 из личной ветки `student/{student-name-slug}/master`. Затем необходимо создать TypeScript-файлы в `homework/module-05-async-await-promises/exercises/`, заполнить `homework/module-05-async-await-promises/result.md`, запустить `index.ts` через `npm run exercise`, проверить типы через `npm run typecheck` и открыть PR в личную ветку `student/{student-name-slug}/master`.
 
 ## Задание 1. Подготовить ветку модуля 05
 
-Получите последние изменения и влейте личную ветку `master` в ветку модуля до начала работы:
+Получите последние изменения и влейте личную ветку `student/{student-name-slug}/master` в ветку модуля до начала работы:
 
 ```bash
 git fetch origin
@@ -176,15 +176,17 @@ base: student/{student-name-slug}/master
 compare: student/{student-name-slug}/module-05-async-await-promises
 ```
 
+Не открывайте PR в общий `master` репозитория: домашние задания принимаются только в вашу личную ветку `student/{student-name-slug}/master`.
+
 ## Ожидаемый результат
 
-- [ ] Ветка модуля 05 обновлена из личной ветки `master` до начала работы.
+- [ ] Ветка модуля 05 обновлена из личной ветки `student/{student-name-slug}/master` до начала работы.
 - [ ] TypeScript-файлы созданы в `homework/module-05-async-await-promises/exercises/`.
 - [ ] `index.ts` запускается через `npm run exercise` и выводит успешный и ошибочный исходы `printTestRun`.
 - [ ] Файл `result.md` заполнен.
 - [ ] `npm run typecheck` проходит без ошибок.
 - [ ] Изменения сохранены в commit и отправлены в удалённый репозиторий.
-- [ ] PR открыт в личную ветку `master`.
+- [ ] PR открыт в личную ветку `student/{student-name-slug}/master`.
 - [ ] `node_modules` не добавлен в commit.
 - [ ] Созданные отчёты не добавлены в commit.
 - [ ] В коде и документации не используются реальные имена учащихся.

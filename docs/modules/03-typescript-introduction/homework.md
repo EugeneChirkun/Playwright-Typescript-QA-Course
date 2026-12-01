@@ -6,11 +6,11 @@
 
 Вам нужно:
 
-- перед началом обновить ветку модуля 03 из личной ветки `master`;
+- перед началом обновить ветку модуля 03 из личной ветки `student/{student-name-slug}/master`;
 - создать небольшие TypeScript-файлы с упражнениями;
 - написать простой код;
 - запустить файлы через `npm run exercise` и проверить типы через `npm run typecheck`;
-- открыть pull request в личную ветку `master`.
+- открыть pull request в личную ветку `student/{student-name-slug}/master`.
 
 `{student-name-slug}` означает нейтральный slug студента в названии ветки.
 
@@ -29,7 +29,7 @@ git merge origin/student/{student-name-slug}/master
 git push
 ```
 
-Так ветка модуля 03 начнёт работу с актуального состояния личной ветки `master`.
+Так ветка модуля 03 начнёт работу с актуального состояния личной ветки `student/{student-name-slug}/master`.
 
 ## Задание 2. Создать файлы для упражнений
 
@@ -197,15 +197,17 @@ base: student/{student-name-slug}/master
 compare: student/{student-name-slug}/module-03-typescript-basics
 ```
 
+Не открывайте PR в общий `master` репозитория: домашние задания принимаются только в вашу личную ветку `student/{student-name-slug}/master`.
+
 Ожидаемый результат:
 
-- ветка модуля 03 обновлена из личной ветки `master` до начала работы;
+- ветка модуля 03 обновлена из личной ветки `student/{student-name-slug}/master` до начала работы;
 - файлы с упражнениями созданы;
 - простые основы JavaScript и TypeScript отработаны;
 - `result.md` заполнен;
 - каждый файл с упражнением запускается через `npm run exercise` без ошибок;
 - `npm run typecheck` проходит;
 - изменения закоммичены и отправлены в удалённый репозиторий;
-- PR открыт в личную ветку `master`;
+- PR открыт в личную ветку `student/{student-name-slug}/master`;
 - `node_modules` не попал в commit;
 - сгенерированные отчёты не попали в commit.

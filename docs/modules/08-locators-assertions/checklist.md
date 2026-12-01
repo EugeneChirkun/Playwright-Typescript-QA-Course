@@ -47,4 +47,4 @@
 - [ ] Я могу запустить `npm run test`.
 - [ ] Я могу убедиться, что тесты проходят перед PR.
 - [ ] Я не добавляю `node_modules`, `playwright-report` и `test-results` в Git.
-- [ ] Я могу подготовить PR из ветки модуля в личную ветку `master`.
+- [ ] Я могу подготовить PR из ветки модуля в личную ветку `student/{student-name-slug}/master`.

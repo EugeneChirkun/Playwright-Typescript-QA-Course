@@ -3,8 +3,14 @@
 ## Node.js и npm
 
 - [Загрузка Node.js](https://nodejs.org/en/download) — официальная страница загрузки Node.js. Для курса выбирайте LTS-версию.
-- [Документация npm package.json](https://docs.npmjs.com/cli/v10/configuring-npm/package-json) — документация npm о структуре `package.json`, скриптах и зависимостях.
-- [Документация npm scripts](https://docs.npmjs.com/cli/v10/using-npm/scripts) — описание npm-скриптов и того, как npm запускает команды из `package.json`.
+- [Документация npm package.json](https://docs.npmjs.com/cli/v11/configuring-npm/package-json) — документация npm о структуре `package.json`, скриптах и зависимостях.
+- [Документация npm scripts](https://docs.npmjs.com/cli/v11/using-npm/scripts) — описание npm-скриптов и того, как npm запускает команды из `package.json`.
+
+## Git и GitHub
+
+- [Загрузка Git](https://git-scm.com/downloads) — официальная страница установки Git.
+- [Имя пользователя в Git](https://docs.github.com/en/get-started/git-basics/setting-your-username-in-git) — как настроить `user.name` для commit.
+- [Сохранение учётных данных GitHub в Git](https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git) — вход в GitHub через Git Credential Manager или GitHub CLI.
 
 ## VS Code
 

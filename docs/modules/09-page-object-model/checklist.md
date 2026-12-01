@@ -32,7 +32,7 @@
 ## Домашнее задание и PR
 
 - [ ] Работа выполнена в репозитории с домашними заданиями.
-- [ ] Ветка модуля обновлена из личной master-ветки.
+- [ ] Ветка модуля обновлена из личной ветки `student/{student-name-slug}/master`.
 - [ ] Созданы `src/pages/login.page.ts` и `src/pages/inventory.page.ts`.
 - [ ] Созданы четыре теста для Sauce Demo с Page Objects.
 - [ ] Заполнен `homework/module-09-page-object-model/result.md`.
@@ -40,4 +40,4 @@
 - [ ] `npm run test` выполнена успешно.
 - [ ] В Git не добавлены секреты, `node_modules`, отчеты и результаты запусков.
 - [ ] Изменения отправлены в ветку модуля.
-- [ ] PR открыт в личную master-ветку.
+- [ ] PR открыт в личную ветку `student/{student-name-slug}/master`.

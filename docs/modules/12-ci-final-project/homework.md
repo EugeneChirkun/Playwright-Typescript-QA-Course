@@ -6,7 +6,7 @@
 
 Завершить курс: подготовить финальный проект на Playwright и TypeScript и подключить его к GitHub Actions.
 
-Вам нужно до начала работы обновить ветку модуля 12 из личной ветки `master`, создать или обновить workflow, обеспечить запуск typecheck и тестов, подготовить итоговые UI- и API-примеры, заполнить `homework/module-12-ci-final-project/result.md` и открыть итоговый PR в личную ветку `master`.
+Вам нужно до начала работы обновить ветку модуля 12 из личной ветки `student/{student-name-slug}/master`, создать или обновить workflow, обеспечить запуск typecheck и тестов, подготовить итоговые UI- и API-примеры, заполнить `homework/module-12-ci-final-project/result.md` и открыть итоговый PR в личную ветку `student/{student-name-slug}/master`.
 
 Практическая работа выполняется в репозитории домашних заданий, а не в репозитории документации курса.
 
@@ -167,6 +167,8 @@ base: student/{student-name-slug}/master
 compare: student/{student-name-slug}/module-12-ci-final-project
 ```
 
+Не открывайте PR в общий `master` репозитория: домашние задания принимаются только в вашу личную ветку `student/{student-name-slug}/master`.
+
 Проверьте результат GitHub Actions в PR. Если запуск упал, найдите ошибочный step, скачайте artifact `playwright-report`, исправьте причину и снова отправьте изменения. PR принимается только с успешной проверкой.
 
 ## Задание 9. Заполнить result.md
@@ -188,7 +190,7 @@ compare: student/{student-name-slug}/module-12-ci-final-project
 
 Финальный проект принимается, если выполнены все пункты:
 
-- [ ] Ветка модуля 12 обновлена из личной ветки `master` до начала работы.
+- [ ] Ветка модуля 12 обновлена из личной ветки `student/{student-name-slug}/master` до начала работы.
 - [ ] Workflow `.github/workflows/playwright.yml` создан, и проверка GitHub Actions в PR завершилась успешно.
 - [ ] Artifact `playwright-report` доступен в запуске GitHub Actions.
 - [ ] `npm run typecheck` и `npm run test` проходят локально.
@@ -196,7 +198,7 @@ compare: student/{student-name-slug}/module-12-ci-final-project
 - [ ] Итоговый API-тест использует API-клиент и типизированный ответ.
 - [ ] Тесты модулей 07–11 продолжают проходить.
 - [ ] `homework/module-12-ci-final-project/result.md` заполнен.
-- [ ] PR открыт в личную ветку `master`.
+- [ ] PR открыт в личную ветку `student/{student-name-slug}/master`.
 - [ ] В Git нет `node_modules`, сгенерированных отчетов и файлов из `playwright/.auth/`.
 - [ ] В коде нет реальных учетных данных.
 - [ ] В общих материалах нет настоящих имен студентов.

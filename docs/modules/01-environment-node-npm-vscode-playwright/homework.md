@@ -25,6 +25,7 @@ homework/module-01-environment/result.md
 В этом файле должны быть:
 
 - версии Node.js, npm и Git;
+- настроенные `user.name` и `user.email`;
 - команды, которые были выполнены;
 - результат установки зависимостей;
 - результат `npm run typecheck`;
@@ -33,6 +34,28 @@ homework/module-01-environment/result.md
 - вопросы или проблемы, если они возникли.
 
 Одних новых JSON-файлов или конфигурационных файлов недостаточно для сдачи модуля.
+
+## Подготовить Git и доступ к GitHub
+
+Репозиторий домашних заданий приватный, поэтому перед клонированием подготовьте Git и доступ к GitHub:
+
+1. Примите приглашение в репозиторий. Оно приходит на почту, привязанную к вашему аккаунту GitHub.
+2. Установите Git с официального сайта. На Windows вместе с Git устанавливается Git Credential Manager: при первом `git clone` или `git push` он откроет окно входа в GitHub в браузере. На macOS и Linux удобно войти через GitHub CLI командой `gh auth login`.
+3. Укажите имя и почту, которые будут подписывать ваши commit. Используйте почту, привязанную к GitHub:
+
+```bash
+git config --global user.name "Имя Фамилия"
+git config --global user.email "you@example.com"
+```
+
+4. Проверьте результат:
+
+```bash
+git --version
+git config --global --list
+```
+
+Пароль от аккаунта GitHub в терминале не подходит: вход выполняется через браузер. Если окно входа не появилось или клонирование завершается ошибкой доступа, обратитесь к преподавателю.
 
 ## Перед началом работы
 
@@ -56,7 +79,7 @@ git switch student/{student-name-slug}/module-01-environment
 
 ## Задание 1. Проверить инструменты
 
-Установите LTS-версию Node.js и VS Code, если они ещё не установлены. В терминале выполните:
+Установите Node.js (LTS-версию 22 или 24) и VS Code, если они ещё не установлены. В терминале выполните:
 
 ```bash
 node -v
@@ -64,7 +87,7 @@ npm -v
 git --version
 ```
 
-Сохраните версии для `result.md` и проверьте текущую ветку командой `git branch --show-current`.
+Сохраните версии для `result.md` и проверьте текущую ветку командой `git branch --show-current`. Также проверьте, что `git config --global --list` показывает ваши `user.name` и `user.email`.
 
 ## Задание 2. Изучить подготовленный проект
 
@@ -76,10 +99,10 @@ git --version
 
 ```bash
 npm ci
-npx playwright install
+npx playwright install chromium
 ```
 
-Команда `npx playwright install` нужна, если браузеры Playwright ещё не установлены локально. Если для вашего окружения потребовалась другая предусмотренная проектом команда установки, укажите её и результат в `result.md`.
+Команда `npx playwright install chromium` нужна, если браузер Playwright ещё не установлен локально. Если для вашего окружения потребовалась другая предусмотренная проектом команда установки, укажите её и результат в `result.md`.
 
 ## Задание 4. Запустить проверки
 
@@ -117,6 +140,8 @@ git add homework/module-01-environment/result.md homework/module-01-environment/
 base: student/{student-name-slug}/master
 compare: student/{student-name-slug}/module-01-environment
 ```
+
+Не открывайте PR в общий `master` репозитория: домашние задания принимаются только в вашу личную ветку `student/{student-name-slug}/master`.
 
 ## Ожидаемый результат
 

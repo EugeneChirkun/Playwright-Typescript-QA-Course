@@ -21,7 +21,7 @@ homework/module-09-page-object-model/result.md
 
 ## Задание 1. Подготовить ветку
 
-Получите актуальные изменения из личной master-ветки и добавьте их в ветку модуля:
+Получите актуальные изменения из личной ветки `student/{student-name-slug}/master` и добавьте их в ветку модуля:
 
 ```bash
 git fetch origin
@@ -34,12 +34,7 @@ git merge origin/student/{student-name-slug}/master
 git push
 ```
 
-Если ветка модуля еще не создана, создайте ее от обновленной личной master-ветки:
-
-```bash
-git switch -c student/{student-name-slug}/module-09-page-object-model
-git push -u origin student/{student-name-slug}/module-09-page-object-model
-```
+Если ветка модуля не найдена, обратитесь к преподавателю. Не создавайте ветку самостоятельно: ветки модулей подготовлены заранее.
 
 ## Задание 2. Создать `LoginPage`
 
@@ -139,6 +134,8 @@ base: student/{student-name-slug}/master
 compare: student/{student-name-slug}/module-09-page-object-model
 ```
 
+Не открывайте PR в общий `master` репозитория: домашние задания принимаются только в вашу личную ветку `student/{student-name-slug}/master`.
+
 В описании PR кратко перечислите Page Objects, тестовые сценарии и результаты команд проверки.
 
 ## Ожидаемый результат
@@ -150,12 +147,12 @@ compare: student/{student-name-slug}/module-09-page-object-model
 - Четыре теста используют Page Objects и не дублируют их локаторы.
 - Заполнен `result.md`.
 - `npm run typecheck` и `npm run test` проходят.
-- PR открыт из ветки модуля в личную master-ветку.
+- PR открыт из ветки модуля в личную ветку `student/{student-name-slug}/master`.
 
 ## Чеклист перед отправкой
 
 - [ ] Работа выполнена в репозитории с домашними заданиями.
-- [ ] Ветка модуля обновлена из личной master-ветки.
+- [ ] Ветка модуля обновлена из личной ветки `student/{student-name-slug}/master`.
 - [ ] Созданы `LoginPage` и `InventoryPage` с конструктором, локаторами и методами.
 - [ ] Тест читаем и использует Page Object.
 - [ ] Page Object не содержит несвязанные страницы и весь тестовый сценарий.
@@ -163,4 +160,4 @@ compare: student/{student-name-slug}/module-09-page-object-model
 - [ ] `npm run test` выполнена успешно.
 - [ ] В репозитории нет секретов и сгенерированных файлов.
 - [ ] `result.md` заполнен.
-- [ ] PR направлен в личную master-ветку.
+- [ ] PR направлен в личную ветку `student/{student-name-slug}/master`.

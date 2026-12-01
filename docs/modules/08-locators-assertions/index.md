@@ -118,10 +118,22 @@ await expect(page.getByRole('heading', { name: 'Installation' })).toBeVisible();
 `getByText` находит элемент по видимому тексту.
 
 ```ts
+await expect(page.getByText('Buy milk')).toBeVisible();
+```
+
+Не выбирайте слишком общий текст, который встречается в нескольких элементах. На странице `https://playwright.dev/docs/intro` слово `Installation` есть в меню, в навигационной цепочке и в заголовке, поэтому такой тест упадёт:
+
+```ts
 await expect(page.getByText('Installation')).toBeVisible();
 ```
 
-Не выбирайте слишком общий текст, который встречается в нескольких элементах. Например, следующий locator может оказаться неоднозначным, если на странице несколько надписей «Save»:
+```text
+Error: strict mode violation: getByText('Installation') resolved to 3 elements
+```
+
+Это строгий режим (strict mode): действие или проверка требует, чтобы locator нашёл ровно один элемент. Уточните locator через роль: `page.getByRole('heading', { name: 'Installation' })`.
+
+Та же проблема возникнет, если на странице несколько надписей «Save»:
 
 ```ts
 await page.getByText('Save').click();
@@ -137,6 +149,12 @@ await page.getByLabel('Password').fill('Password123!');
 ```
 
 Если у поля есть label, такой вариант обычно лучше выбора `input` через CSS.
+
+На странице TodoMVC подписи есть у флажков:
+
+```ts
+await page.getByLabel('Mark all as complete').check();
+```
 
 ## 7. `getByPlaceholder`
 
@@ -157,6 +175,12 @@ await page.getByTestId('login-button').click();
 ```
 
 Test id помогает, когда видимый текст нестабилен. Названия должны быть осмысленными, а используемый атрибут команда обычно согласовывает с разработчиками. По умолчанию Playwright использует `data-testid`.
+
+На странице TodoMVC такие атрибуты есть у задач:
+
+```ts
+await expect(page.getByTestId('todo-title')).toHaveText(['Buy milk', 'Write tests']);
+```
 
 ## 9. CSS-локаторы
 
@@ -230,11 +254,21 @@ await page.getByLabel('Email').fill('qa.user@example.com');
 await page.getByPlaceholder('Search').press('Enter');
 ```
 
+Флажок отмечают через `check()`. Например, отметить задачу `Buy milk` выполненной на TodoMVC:
+
+```ts
+const todo = page.getByTestId('todo-item').filter({ hasText: 'Buy milk' });
+
+await todo.getByLabel('Toggle Todo').check();
+```
+
 Асинхронные действия с локаторами обычно требуют `await`.
 
 ## 14. Assertions
 
 Assertion проверяет ожидаемый результат. Тест без assertions обычно слаб: он выполняет действия, но не доказывает, что система повела себя правильно.
+
+Проверки вида `await expect(locator).toBeVisible()` называют web-first assertions. Они не проверяют страницу один раз, а повторяют проверку, пока условие не выполнится или не истечёт время ожидания. Поэтому они устойчивы к тому, что страница меняется не мгновенно.
 
 ```ts
 await expect(page).toHaveTitle(/Playwright/);
@@ -257,7 +291,26 @@ await expect(page.getByRole('button', { name: 'Submit' })).toBeDisabled();
 ```
 
 ```ts
-await expect(page.getByText('Error message')).toHaveText('Error message');
+await expect(page.getByRole('alert')).toHaveText('Invalid email or password');
+```
+
+Для списков и флажков полезны ещё несколько проверок. Примеры для TodoMVC:
+
+```ts
+await expect(page.getByTestId('todo-item')).toHaveCount(2);
+await expect(todo.getByLabel('Toggle Todo')).toBeChecked();
+await expect(todo).toHaveClass(/completed/);
+await expect(page.getByText('1 item left')).toBeVisible();
+```
+
+Не превращайте web-first assertion в обычную проверку значения. Такой вариант проверит страницу один раз, без ожидания, и может упасть случайно:
+
+```ts
+// Плохо: без ожидания
+expect(await page.getByText('Buy milk').isVisible()).toBe(true);
+
+// Хорошо: Playwright подождёт результат
+await expect(page.getByText('Buy milk')).toBeVisible();
 ```
 
 Проверяйте результат, важный для бизнес-сценария. Не ограничивайтесь проверкой, что «что-то существует», если цель теста заключается в другом.
@@ -266,10 +319,11 @@ await expect(page.getByText('Error message')).toHaveText('Error message');
 
 Перед многими действиями Playwright автоматически ожидает, что элемент:
 
-- присутствует в DOM;
+- присутствует в DOM и найден ровно один (строгий режим);
 - видим;
-- стабилен;
-- может получить действие.
+- стабилен, то есть не двигается из-за анимации;
+- доступен: не отключён (`disabled`), а поле ввода можно редактировать;
+- может получить действие и не перекрыт другим элементом.
 
 Web-first assertions также ожидают выполнения условия в пределах timeout.
 
@@ -306,14 +360,22 @@ Assertion сам ожидает выполнения условия.
 3. Убедитесь, что locator не соответствует нескольким элементам.
 4. Запустите тест в headed mode.
 5. Используйте UI mode или Playwright Inspector.
-6. Если trace уже записан, откройте его в Trace Viewer.
+6. Запустите тест с записью trace и откройте его в отчёте.
 
 ```bash
 npm run test:headed
 npm run test:ui
 npm run test:debug
+npx playwright test --trace on
 npm run report
 ```
+
+Подобрать locator помогают и инструменты Playwright:
+
+- `npx playwright codegen https://demo.playwright.dev/todomvc/` открывает браузер и записывает ваши действия в виде кода с локаторами;
+- в UI mode кнопка **Pick locator** показывает locator для элемента, на который вы нажали.
+
+Сгенерированный код — подсказка, а не готовый тест: проверьте, что locator устойчив, и добавьте assertions.
 
 ## 18. Типичные ошибки
 
@@ -324,7 +386,8 @@ npm run report
 - фиксированные ожидания;
 - тесты без assertions;
 - проверка деталей реализации вместо видимого результата;
-- locator, случайно соответствующий нескольким элементам;
+- locator, случайно соответствующий нескольким элементам (ошибка strict mode violation);
+- проверка через `isVisible()` или `textContent()` вместо web-first assertion;
 - сгенерированные имена классов;
 - чрезмерное использование `nth()`.
 
@@ -332,7 +395,8 @@ npm run report
 
 - что такое locator;
 - как применять `getByRole`, `getByText`, `getByLabel`, `getByPlaceholder` и `getByTestId`;
-- как писать базовые assertions;
+- как писать web-first assertions, включая `toHaveCount`, `toBeChecked` и `toHaveText`;
+- что означает ошибка strict mode violation;
 - как работает auto-waiting;
 - почему фиксированные ожидания вредны;
 - как разобрать простую проблему с locator.
@@ -357,7 +421,7 @@ npm run report
 7. Примените `getByRole`.
 8. Примените `getByText`.
 9. Примените `getByLabel` или `getByPlaceholder`.
-10. Примените `getByTestId`, если выбранная страница его поддерживает.
+10. Примените `getByTestId` на странице TodoMVC.
 11. Добавьте assertions.
 12. Удалите фиксированные ожидания, если они появились.
 13. Запустите тесты.
@@ -375,14 +439,14 @@ git push
 ```
 
 ```bash
-npm install
-npx playwright install
+npm ci
+npx playwright install chromium
 npm run test
 npm run test:headed
 npm run report
 ```
 
-Команда `npx playwright install` нужна только в том случае, если браузеры еще не установлены локально.
+Команда `npx playwright install chromium` нужна только в том случае, если браузер еще не установлен локально.
 
 ## Вопросы для проверки понимания
 

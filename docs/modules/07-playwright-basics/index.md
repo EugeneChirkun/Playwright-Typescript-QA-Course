@@ -128,6 +128,8 @@ await page.goto('/');
 
 Абсолютный URL открывает точный адрес. Относительный URL работает только при настроенном `baseURL` и дополняет его переданным путём.
 
+В проекте домашних заданий `baseURL` уже равен `https://playwright.dev`, поэтому для страниц playwright.dev используйте `page.goto('/')`. Для другого сайта, например демонстрационного TodoMVC, указывайте полный адрес.
+
 ## 5. Простые действия
 
 На этом этапе достаточно трёх действий:
@@ -140,7 +142,10 @@ await page.goto('/');
 await page.getByRole('link', { name: 'Get started' }).click();
 ```
 
+Для поля ввода нужна другая страница — демонстрационный список задач TodoMVC:
+
 ```ts
+await page.goto('https://demo.playwright.dev/todomvc/');
 await page.getByPlaceholder('What needs to be done?').fill('Buy milk');
 await page.getByPlaceholder('What needs to be done?').press('Enter');
 ```
@@ -171,7 +176,7 @@ await expect(page.getByText('Buy milk')).toBeVisible();
 import { expect, test } from '@playwright/test';
 
 test('user can navigate to Get started page', async ({ page }) => {
-  await page.goto('https://playwright.dev/');
+  await page.goto('/');
 
   await page.getByRole('link', { name: 'Get started' }).click();
 
@@ -182,9 +187,32 @@ test('user can navigate to Get started page', async ({ page }) => {
 
 Сценарий состоит из трёх частей: открыть страницу, выполнить действие пользователя и проверить ожидаемый результат.
 
+### Группировка тестов: `test.describe` и `beforeEach`
+
+Связанные тесты объединяют в группу через `test.describe`. Общий первый шаг, например открытие страницы, выносят в `test.beforeEach`: он выполняется перед каждым тестом группы.
+
+```ts
+import { expect, test } from '@playwright/test';
+
+test.describe('TodoMVC', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('https://demo.playwright.dev/todomvc/');
+  });
+
+  test('user can add a todo', async ({ page }) => {
+    await page.getByPlaceholder('What needs to be done?').fill('Buy milk');
+    await page.getByPlaceholder('What needs to be done?').press('Enter');
+
+    await expect(page.getByText('Buy milk')).toBeVisible();
+  });
+});
+```
+
+Каждый тест всё равно получает свою чистую вкладку: `beforeEach` повторяет подготовку, а не передаёт состояние из одного теста в другой.
+
 ## 8. Команды test runner
 
-В репозитории домашних заданий могут быть подготовлены npm scripts:
+В репозитории домашних заданий уже подготовлены npm scripts:
 
 ```bash
 npm run test
@@ -215,7 +243,20 @@ npx playwright test --ui
 npx playwright show-report
 ```
 
-Если нужные npm scripts уже настроены, используйте их: так вся команда запускает тесты одинаково. Прямые команды `npx playwright ...` также допустимы.
+Используйте npm scripts: так вся команда запускает тесты одинаково. Прямые команды `npx playwright ...` также допустимы.
+
+### Запуск части тестов
+
+Во время работы над одним тестом не нужно каждый раз запускать весь набор:
+
+```bash
+npx playwright test tests/module-07-playwright-basics/01-homepage.spec.ts
+npx playwright test -g "Get started"
+```
+
+Первая команда запускает один файл, вторая — тесты, в названии которых есть `Get started`. Те же параметры можно передать в npm script после `--`: `npm run test -- -g "Get started"`.
+
+Внутри файла можно временно оставить один тест через `test.only`. Не отправляйте `test.only` в PR: в CI такой запуск считается ошибкой.
 
 ## 9. Headless mode и headed mode
 
@@ -272,11 +313,22 @@ npm run report
 npx playwright show-report
 ```
 
-Отчёт показывает прошедшие и упавшие тесты и помогает понять, что произошло. Каталоги с созданными отчётами не нужно добавлять в Git: их содержимое генерируется заново при запуске.
+Отчёт показывает прошедшие и упавшие тесты и помогает понять, что произошло.
+
+Если тест упал, Playwright по умолчанию сам открывает отчёт в браузере, а терминал пишет `Serving HTML report at ... Press Ctrl+C to quit` и ждёт. Изучите отчёт и нажмите `Ctrl+C` в терминале, чтобы продолжить работу. Каталоги с созданными отчётами не нужно добавлять в Git: их содержимое генерируется заново при запуске.
 
 ## 13. Trace Viewer: первое знакомство
 
-Trace сохраняет информацию о ходе теста. Trace Viewer может показать действия, снимки экрана и временную шкалу, поэтому он полезен при поиске причины падения. На этом этапе достаточно познакомиться с интерфейсом. Настройка trace и более глубокая отладка появятся в следующих модулях.
+Trace сохраняет информацию о ходе теста. Trace Viewer может показать действия, снимки экрана и временную шкалу, поэтому он полезен при поиске причины падения.
+
+В проекте домашних заданий trace записывается только при повторном запуске упавшего теста (`trace: 'on-first-retry'`), а повторные запуски включены только в CI. Чтобы получить trace локально, включите его явно:
+
+```bash
+npx playwright test tests/module-07-playwright-basics/04-intentional-failure.spec.ts --trace on
+npm run report
+```
+
+В отчёте откройте тест и раздел **Trace**. Похожую временную шкалу показывает и UI mode. На этом этапе достаточно познакомиться с интерфейсом; подробнее Trace Viewer используется в модуле 08.
 
 ## 14. Типичные ошибки начинающих
 
@@ -287,13 +339,16 @@ Trace сохраняет информацию о ходе теста. Trace View
 - полагаться на нестабильный текст или locator;
 - добавлять `playwright-report` или `test-results` в Git;
 - менять слишком много файлов в одном PR;
-- запускать тесты только в UI mode и не проверять их из терминала.
+- запускать тесты только в UI mode и не проверять их из терминала;
+- оставлять `test.only` в коде перед PR.
 
 ## Что обязательно понять в этом модуле
 
 - структуру теста Playwright;
 - назначение `test`, `expect` и `page`;
-- использование `page.goto`;
+- использование `page.goto` и `baseURL`;
+- группировку тестов через `test.describe` и `beforeEach`;
+- запуск одного файла или теста по названию;
 - простые действия и проверки;
 - разницу между headed mode и headless mode;
 - основы работы с отчётом;
@@ -340,15 +395,15 @@ git push
 После обновления ветки подготовьте и проверьте проект:
 
 ```bash
-npm install
-npx playwright install
+npm ci
+npx playwright install chromium
 npm run test
 npm run test:headed
 npm run test:ui
 npm run report
 ```
 
-Команда `npx playwright install` нужна только в том случае, если браузеры Playwright ещё не установлены локально.
+Команда `npx playwright install chromium` нужна только в том случае, если браузер ещё не установлен локально. В проекте настроен только Chromium, поэтому остальные браузеры скачивать не нужно.
 
 ## Вопросы для проверки понимания
 

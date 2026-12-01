@@ -33,13 +33,13 @@ git push
 Установите зависимости:
 
 ```bash
-npm install
+npm ci
 ```
 
-Если браузеры отсутствуют, установите их:
+Если браузер отсутствует, установите его:
 
 ```bash
-npx playwright install
+npx playwright install chromium
 ```
 
 ## Задание 3. Создать файлы для тестов
@@ -62,7 +62,7 @@ homework/module-08-locators-assertions/result.md
 
 ## Задание 4. Локаторы по роли
 
-В `01-role-locators.spec.ts` создайте тесты для `https://playwright.dev/`.
+В `01-role-locators.spec.ts` создайте тесты для главной страницы playwright.dev, открывая её через `page.goto('/')`.
 
 Используйте:
 
@@ -71,7 +71,7 @@ homework/module-08-locators-assertions/result.md
 - хотя бы одну проверку `toBeVisible`;
 - одну проверку перехода через `toHaveURL`.
 
-Например, откройте главную страницу, нажмите `Get started` и проверьте заголовок открывшейся страницы.
+Например, откройте главную страницу, нажмите `Get started` и проверьте заголовок `Installation` через `getByRole('heading', ...)`. В `result.md` объясните, почему `getByText('Installation')` на этой странице приводит к ошибке strict mode violation.
 
 ## Задание 5. Локаторы по тексту и полям формы
 
@@ -81,7 +81,9 @@ homework/module-08-locators-assertions/result.md
 https://demo.playwright.dev/todomvc/
 ```
 
-Примените `getByPlaceholder`, `getByText`, `fill`, `press` и `toBeVisible`. Добавьте одну задачу в список и проверьте, что она видна.
+Примените `getByPlaceholder`, `getByText`, `getByTestId`, `fill`, `press` и `toBeVisible`. Добавьте одну задачу в список и проверьте, что она видна, а `getByTestId('todo-title')` содержит её текст.
+
+Затем найдите хотя бы один locator с помощью `npx playwright codegen https://demo.playwright.dev/todomvc/` или кнопки **Pick locator** в UI mode и сравните его со своим.
 
 ## Задание 6. Практика assertions
 
@@ -90,9 +92,9 @@ https://demo.playwright.dev/todomvc/
 - открывает демонстрационную страницу TodoMVC;
 - добавляет две задачи;
 - проверяет видимость обеих задач;
-- проверяет количество задач;
-- по возможности отмечает одну задачу выполненной;
-- проверяет ожидаемый видимый результат.
+- проверяет количество задач через `expect(page.getByTestId('todo-item')).toHaveCount(2)`;
+- отмечает одну задачу выполненной через `getByLabel('Toggle Todo').check()`;
+- проверяет, что флажок отмечен (`toBeChecked`), а счётчик показывает `1 item left`.
 
 Используйте осмысленные assertions. Не заменяйте их выводом через `console.log`.
 
@@ -112,6 +114,7 @@ https://demo.playwright.dev/todomvc/
 
 ```bash
 npm run test
+npm run typecheck
 ```
 
 Запустите тесты в headed mode:
@@ -137,7 +140,9 @@ npm run report
 - примеры использованных локаторов;
 - краткое объяснение `getByRole`;
 - краткое объяснение `getByText`;
-- краткое объяснение `getByPlaceholder`;
+- краткое объяснение `getByPlaceholder`, `getByLabel` и `getByTestId`;
+- что такое strict mode violation и как вы её избежали;
+- чем web-first assertion отличается от проверки через `isVisible()`;
 - определение assertion;
 - объяснение auto-waiting;
 - причину, по которой `waitForTimeout` обычно следует избегать;
